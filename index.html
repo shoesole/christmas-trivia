@@ -284,7 +284,7 @@ const JOIN0=(new URLSearchParams(location.search).get("join")||"").toUpperCase()
 const isPad=()=>location.hash==="#pad"||!!JOIN0;
 const PFX="shoe-xmas-trivia-",ALPH="ABCDEFGHJKMNPQRSTUVWXYZ";
 let net={st:"off",code:"",err:""},roomHooked=false;
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){S.at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function tone(fs,d,type){if(!S.opt.snd)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime;fs.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),s=t+i*d;o.type=type||"sine";o.frequency.value=f;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.18,s+.02);g.gain.exponentialRampToValueAtTime(.0001,s+d*1.8);o.connect(g);g.connect(ac.destination);o.start(s);o.stop(s+d*1.9)})}catch(e){}}
 const chime=()=>tone([784,988,1175,1568],.13);
 const buzz=()=>tone([220,165],.28,"square");
@@ -574,6 +574,8 @@ function boot(data){
   S=d&&Array.isArray(d.teams)&&d.teams.length?Object.assign(fresh(),d):fresh();
   S.opt=Object.assign({ch:true,pen:false,t:30,snd:true},S.opt);
   if(!S.asg||typeof S.asg!=="object")S.asg={};
+  // a game last touched more than 12 hours ago is over: start a fresh one
+  if(S.at&&Date.now()-S.at>12*3600e3){S=fresh(S);S.asg={}}
   const sn=$("#snow");sn.innerHTML=Array.from({length:36},()=>{const s=2+Math.random()*4;return `<i style="left:${Math.random()*100}%;width:${s}px;height:${s}px;animation-duration:${8+Math.random()*10}s;animation-delay:-${Math.random()*18}s"></i>`}).join("");
 
   document.addEventListener("click",e=>{
@@ -604,7 +606,7 @@ function boot(data){
       case"p-show":{const t=$("#p-txt").value.trim();if(t)showBig(t,"pT","")}break;
       case"b-new":$("#cov").hidden=false;$("#c-no").focus();break;
       case"c-no":$("#cov").hidden=true;break;
-      case"c-yes":S=fresh(S);$("#cov").hidden=true;render();break;
+      case"c-yes":S=fresh(S);S.asg={};$("#cov").hidden=true;render();openLobby();break;
       case"b-full":try{const el=document.documentElement;const p=document.fullscreenElement?document.exitFullscreen():(el.requestFullscreen||el.webkitRequestFullscreen).call(el);if(p&&p.catch)p.catch(()=>{b.textContent="Full screen not allowed here"})}catch(err){b.textContent="Full screen not allowed here"}break;
     }
   });
@@ -636,8 +638,10 @@ function boot(data){
   $("#big").addEventListener("click",()=>{$("#big").hidden=true});
   window.addEventListener("hashchange",route);
   render();route();
-  if(isPad()){if(JOIN0)startPlayer(JOIN0)}else startHost();
+  if(isPad()){if(JOIN0)startPlayer(JOIN0)}else{startHost();if(idle())openLobby()}
 }
+function idle(){return !Object.keys(S.used||{}).length&&!S.fin&&S.teams.every(t=>!t.s)}
+function openLobby(){drawMode();$("#jov").hidden=false;updNet()}
 boot({});
 }
 </script>
