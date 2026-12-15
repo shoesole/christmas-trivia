@@ -90,6 +90,7 @@ footer{color:var(--mut);font-size:13px;margin-top:22px}
 .tg.r{background:#1f6b4f;border-color:var(--ok)}
 .tg.w{background:#5b1626;border-color:var(--no)}
 .tg em{font-style:normal;font-weight:900}
+.tg small{font-weight:700;color:var(--gold,#f3c969);margin-left:4px}
 h2{font-family:'Berkshire Swash',Georgia,serif;font-weight:400;color:var(--gold);font-size:clamp(32px,4.4vw,52px);line-height:1.05;margin:0}
 .set{max-width:640px}
 .set .card{justify-content:flex-start;gap:18px}
@@ -165,7 +166,7 @@ input[type=text]{background:var(--bg2);border:1px solid var(--line);border-radiu
 
 <section class="ov" id="qov" hidden role="dialog" aria-modal="true" aria-labelledby="qt">
   <div class="card">
-    <div class="meta"><span id="qm"></span><button class="btn" id="q-back" type="button">Pause</button></div>
+    <div class="meta"><span id="qm"></span><button class="btn" id="q-back" type="button">Back to scoreboard</button></div>
     <div class="star" id="qstar" hidden>Star of Bethlehem! This one is worth double.</div>
     <p class="qt" id="qt"></p>
     <ol class="chs" id="qch"></ol>
@@ -176,7 +177,8 @@ input[type=text]{background:var(--bg2);border:1px solid var(--line);border-radiu
     <div id="qaw" hidden>
       <p class="lbl" id="q-hint"></p>
       <div class="row" id="q-teams"></div>
-      <div class="row" style="margin-top:14px"><button class="pri" id="q-save" type="button"></button></div>
+      <div class="tmr" id="q-nx" style="margin-top:14px"><div class="track"><div class="fill" id="q-nfill"></div></div><span class="tleft" id="q-ntl"></span></div>
+      <div class="row" style="margin-top:10px"><button class="pri" id="q-save" type="button"></button><button class="btn" id="q-hold" type="button">Pause</button></div>
     </div>
   </div>
 </section>
@@ -197,6 +199,7 @@ input[type=text]{background:var(--bg2);border:1px solid var(--line);border-radiu
     <div id="s-teams" style="display:grid;gap:8px"></div>
     <div class="row"><button class="btn" id="s-add" type="button">Add a team</button></div>
     <label class="chk"><input type="checkbox" id="o-pen"> Wrong answers lose points</label>
+    <label class="chk"><input type="checkbox" id="o-spd"> Speed bonus for the fastest right answers</label>
     <label class="chk"><input type="checkbox" id="o-snd"> Sounds</label>
     <label class="row"><span>Timer</span><select id="o-t"><option value="15">15 seconds</option><option value="20">20 seconds</option><option value="30">30 seconds</option><option value="45">45 seconds</option><option value="60">60 seconds</option></select></label>
     <div class="row"><button class="pri" id="s-done" type="button">Done</button></div>
@@ -301,7 +304,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const rndStar=()=>Math.floor(Math.random()*6)+"-"+(1+Math.floor(Math.random()*4));
 const POOL=["Shepherds","Wise Men","Angels","Elves","Reindeer","Carolers","Snowmen","Gingerbread"];
 const fresh=old=>({asg:old&&old.asg||{},teams:(old?old.teams.map(t=>t.n):["Shepherds","Wise Men","Angels","Elves"]).map(n=>({n,s:0})),used:{},star:rndStar(),turn:0,opt:old?old.opt:{ch:true,pen:false,t:30,snd:true},fin:null,log:[]});
-let S,cur=null,tm=null,ac=null,room=null,admin=false,host=null,players=[];
+let S,cur=null,tm=null,nxT=null,ac=null,room=null,admin=false,host=null,players=[];
 const PK="xmas-pad-name",PC=["pA","pB","pC","pD"];
 const P={ti:null,name:"",pick:null,q:null};let lastKey="";
 try{P.name=localStorage.getItem(PK)||""}catch(e){}
@@ -360,7 +363,7 @@ function openQ(id){
   if(id==="F"){q=[FIN.q,FIN.ch,FIN.a,FIN.n];v=1000;label=`Final question · ${FIN.c} · 1,000 points`}
   else if(id==="T"){q=TIEQ;v=100;label="Tiebreaker · 100 points"}
   else{const [ci,qi]=id.split("-").map(Number);q=CATS[ci].q[qi];star=id===S.star;v=VAL[qi]*(star?2:1);label=`Round ${qi+1} · ${CATS[ci].n} · ${v} points`}
-  cur={id,v,q,rev:false,m:{}};
+  cur={id,v,q,rev:false,m:{},b:{},pl:{},seen:{}};
   $("#qm").textContent=label;
   $("#qstar").hidden=!star;
   $("#qt").textContent=q[0];
@@ -383,29 +386,54 @@ function startT(){
   tm=setInterval(()=>{const now=Date.now();left-=now-last;last=now;if(left<=0){left=0;stopT();$("#q-tbtn").textContent="Restart timer";$("#q-tl").textContent="0";buzz();if(cur&&!cur.rev)setTimeout(()=>{if(cur&&!cur.rev&&!$("#qov").hidden)reveal()},900)}
     $("#q-fill").style.width=(left/total*100)+"%";$("#q-fill").classList.toggle("low",left<5000);if(left>0)$("#q-tl").textContent=Math.ceil(left/1000)},100);
 }
+const LADDER=[20,15,10,5];
+function spdPlaces(){return S.opt.spd===false?0:Math.max(0,Math.min(LADDER.length,N()-1))}
+function seenPicks(){ // remember when each phone settled on its current letter
+  if(!cur||cur.rev)return;const now=Date.now();
+  players.forEach(p=>{if(!okPick(p,cur.id))return;const k=p.presence.pick,s=cur.seen[p.peer];if(!s||s.k!==k)cur.seen[p.peer]={k,at:now}});
+}
+function speedBonus(k){ // rank teams that got it right by when their answer was in
+  cur.b={};cur.pl={};const n=spdPlaces();if(!n)return;
+  const t=S.teams.map(()=>null);
+  players.forEach(p=>{const s=cur.seen[p.peer],ti=tiOf(p);if(!s||ti==null||s.k!==k[ti])return;t[ti]=t[ti]==null?s.at:Math.min(t[ti],s.at)});
+  t.map((at,i)=>({at,i})).filter(x=>x.at!=null&&k[x.i]===cur.q[2]).sort((a,b)=>a.at-b.at).slice(0,n).forEach((x,r)=>{
+    cur.pl[x.i]=r+1;cur.b[x.i]=Math.max(5,Math.round(cur.v*LADDER[r]/100/5)*5)});
+}
+const ORD=["fastest","2nd fastest","3rd fastest","4th fastest"];
+function stopNx(){if(nxT){clearInterval(nxT);nxT=null}}
+function startNx(secs){
+  stopNx();let left=secs*1000,last=Date.now();const total=20000;$("#q-hold").textContent="Pause";$("#q-nx").hidden=false;
+  const draw=()=>{$("#q-nfill").style.width=(left/total*100)+"%";$("#q-ntl").textContent=`Next in ${Math.ceil(left/1000)}`};draw();
+  nxT=setInterval(()=>{const now=Date.now();left-=now-last;last=now;if(left<=0){stopNx();if(cur&&cur.rev&&!$("#qov").hidden)saveQ();return}cur.nxLeft=left;draw()},200);
+}
+function holdNx(){if(nxT){stopNx();$("#q-hold").textContent="Resume";$("#q-ntl").textContent="Paused"}else if(cur&&cur.rev)startNx((cur.nxLeft||20000)/1000)}
 function reveal(){
-  stopT();cur.rev=true;chime();
+  stopT();seenPicks();cur.rev=true;chime();
   [...$("#qch").children].forEach((li,i)=>li.className=i===cur.q[2]?"ok":"dim");
   $("#qans").hidden=false;$("#q-rev").hidden=true;$("#qaw").hidden=false;
   $("#q-hint").textContent=(S.opt.pen?"Tap a team to change its mark: once for right, twice for wrong.":"Tap a team to change its mark.")+" Points are added when you move on.";
-  picks(cur.id).forEach((k,i)=>{if(k!=null&&!cur.m[i])cur.m[i]=k===cur.q[2]?1:(S.opt.pen?-1:0)});
+  const pk=picks(cur.id);
+  pk.forEach((k,i)=>{if(k!=null&&!cur.m[i])cur.m[i]=k===cur.q[2]?1:(S.opt.pen?-1:0)});
+  speedBonus(pk);const n=spdPlaces();
+  if(n)$("#q-hint").textContent+=` Speed bonus: the ${n>1?n+" fastest right answers get "+LADDER.slice(0,n).join("%, ")+"% extra":"fastest right answer gets 20% extra"}.`;
+  $("#qtm").hidden=true;cur.nxLeft=20000;startNx(20);
   drawMarks();drawLive();hostPresence();$("#q-save").focus();
 }
 function drawMarks(){
-  $("#q-teams").innerHTML=S.teams.map((t,i)=>{const m=cur.m[i]||0;return `<button type="button" class="tg${m===1?" r":m===-1?" w":""}" data-mk="${i}" aria-pressed="${m!==0}"><span class="dot" style="background:${COL[i%8]}"></span>${esc(t.n)}<em>${m===1?"+"+cur.v:m===-1?"−"+cur.v:""}</em></button>`}).join("");
+  $("#q-teams").innerHTML=S.teams.map((t,i)=>{const m=cur.m[i]||0;const b=m===1&&cur.b[i]?cur.b[i]:0;return `<button type="button" class="tg${m===1?" r":m===-1?" w":""}" data-mk="${i}" aria-pressed="${m!==0}"><span class="dot" style="background:${COL[i%8]}"></span>${esc(t.n)}<em>${m===1?"+"+(cur.v+b):m===-1?"−"+cur.v:""}</em>${b?`<small>${ORD[cur.pl[i]-1]}</small>`:""}</button>`}).join("");
   $("#q-save").textContent="Next question";
 }
 function saveQ(){
-  const d=[];for(const k in cur.m)if(cur.m[k])d.push([+k,cur.m[k]*cur.v]);
+  stopNx();const d=[];for(const k in cur.m)if(cur.m[k])d.push([+k,cur.m[k]*cur.v+(cur.m[k]===1&&cur.b[k]?cur.b[k]:0)]);
   d.forEach(([i,x])=>S.teams[i].s+=x);
   S.used[cur.id]=1;S.log.push({id:cur.id,d,turn:S.turn});S.turn++;
   const id=cur.id;closeQ();if(d.some(x=>x[1]>0))chime();afterQ(id);
 }
-function closeQ(){stopT();cur=null;$("#qov").hidden=true;render()}
+function closeQ(){stopT();stopNx();cur=null;$("#qov").hidden=true;render()}
 function leaveQ(){if(cur&&cur.rev)saveQ();else closeQ()} // after the reveal, points always count
 function undo(){const l=S.log.pop();if(!l)return;l.d.forEach(([i,x])=>{if(S.teams[i])S.teams[i].s-=x});if(l.id)delete S.used[l.id];if(l.turn!=null)S.turn=l.turn;render()}
 
-function openSet(){drawSet();$("#o-pen").checked=S.opt.pen;$("#o-snd").checked=S.opt.snd;$("#o-t").value=String(S.opt.t||30);$("#sov").hidden=false;$("#s-done").focus()}
+function openSet(){drawSet();$("#o-pen").checked=S.opt.pen;$("#o-snd").checked=S.opt.snd;$("#o-spd").checked=S.opt.spd!==false;$("#o-t").value=String(S.opt.t||30);$("#sov").hidden=false;$("#s-done").focus()}
 function drawSet(){
   $("#s-teams").innerHTML=S.teams.map((t,i)=>`<div class="row"><span class="dot" style="background:${COL[i%8]}"></span><input type="text" id="tn${i}" data-tn="${i}" value="${esc(t.n)}" maxlength="28" aria-label="Team ${i+1} name"><button type="button" class="btn" data-rm="${i}" ${N()<=2?"disabled":""}>Remove</button></div>`).join("");
   $("#s-add").disabled=N()>=8;
@@ -448,7 +476,8 @@ function hostPresence(){
   else if(S.fin&&!$("#fov").hidden&&(S.fin.st==="q"||S.fin.st==="m")){q="final";open=S.fin.st==="q"}
   const asg={};players.forEach(p=>{const a=S.asg&&S.asg[p.peer];if(Number.isInteger(a))asg[p.peer]=a});
   const opts=cur&&open&&S.opt.ch?cur.q[1].map(x=>String(x).slice(0,60)):null;
-  room.presence({role:"host",teams:S.teams.map(t=>t.n.slice(0,28)),q,open,ch:!!S.opt.ch,asg,opts}).catch(()=>{});
+  const res=cur&&cur.rev?{a:cur.q[2],m:S.teams.map((t,i)=>cur.m[i]||0),b:S.teams.map((t,i)=>cur.m[i]===1&&cur.b[i]||0),pl:S.teams.map((t,i)=>cur.m[i]===1&&cur.pl[i]||0)}:null;
+  room.presence({role:"host",teams:S.teams.map(t=>t.n.slice(0,28)),q,open,ch:!!S.opt.ch,asg,opts,res}).catch(()=>{});
 }
 function tiOf(p){const a=S.asg&&S.asg[p.peer],x=p.presence||{},t=a;return Number.isInteger(t)&&t>=0&&t<N()?t:null}
 function nmOf(p){const x=p.presence&&p.presence.nm;return typeof x==="string"&&x.trim()?x.trim().slice(0,24):"Someone"}
@@ -461,6 +490,7 @@ function picks(q){ // each team's answer: the letter most of its phones picked (
 function drawLive(){
   const el=$("#q-live");
   if(!room||!cur||!players.length){el.hidden=true;return}
+  seenPicks();
   const k=picks(cur.id),got=S.teams.map((t,i)=>k[i]==null?null:(cur.rev?`${t.n}: ${L[k[i]]}${k[i]===cur.q[2]?" ✓":" ✗"}`:t.n)).filter(Boolean);
   el.hidden=false;
   el.textContent=got.length?(cur.rev?"Phone answers: ":`Phone answers in (${got.length} of ${N()}): `)+got.join(", "):"Waiting for phone answers…";
@@ -522,7 +552,11 @@ function drawPad(){
     else if(!inn)msg=`You're on the list, ${nm}! Hang tight while the Elves let everyone in.`;
     else{
       const who=tt[as]===nm?"You're playing solo. ":`You're on Team ${tt[as]}. `;
-      msg="The Elves let you in! "+who+(open&&!opts?"Question's up. Watch the TV.":open?(P.pick!=null&&P.q===hq?`Locked in: ${L[P.pick]}. You can change it until the host reveals.`:"Question's up. Tap your answer!"):"Grab some cocoa while you wait for the next question.");
+      const rs=host.presence.res,ok=rs&&Array.isArray(rs.m)&&Number.isInteger(rs.a)&&rs.a>=0&&rs.a<4;
+      if(!open&&hq&&ok){const mm=rs.m[as],bb=+rs.b[as]||0,pl=+rs.pl[as]||0;
+        msg=mm===1?(bb?`Correct, and you were the ${ORD[pl-1]||"fastest"}! That's a ${bb}-point speed bonus.`:"Correct! Nice work."):`Not this time. The answer was ${L[rs.a]}.`;
+        msg+=" Watch the TV for the next question.";}
+      else msg="The Elves let you in! "+who+(open&&!opts?"Question's up. Watch the TV.":open?(P.pick!=null&&P.q===hq?`Locked in: ${L[P.pick]}. You can change it until the host reveals.`:"Question's up. Tap your answer!"):"Grab some cocoa while you wait for the next question.");
     }
   }
   $("#p-stat").textContent=msg;
@@ -665,7 +699,7 @@ function boot(data){
     if(b.dataset.id){openQ(b.dataset.id);return}
     if(b.dataset.mode){S.opt.mode=b.dataset.mode;save();drawMode();return}
     if(b.dataset.adj){const i=+b.dataset.adj,x=+b.dataset.d;S.teams[i].s+=x;S.log.push({d:[[i,x]]});render();return}
-    if(b.dataset.mk){const i=+b.dataset.mk,m=cur.m[i]||0;cur.m[i]=m===0?1:(m===1&&S.opt.pen?-1:0);drawMarks();return}
+    if(b.dataset.mk){const i=+b.dataset.mk,m=cur.m[i]||0;cur.m[i]=m===0?1:(m===1&&S.opt.pen?-1:0);if(nxT)holdNx();drawMarks();hostPresence();return}
     if(b.dataset.rm){const r=+b.dataset.rm;S.teams.splice(r,1);for(const k in S.asg){if(S.asg[k]===r)delete S.asg[k];else if(S.asg[k]>r)S.asg[k]--}S.log=[];drawSet();render();return}
     if(b.dataset.fm){const i=+b.dataset.fm;S.fin.m[i]=!S.fin.m[i];drawFin();save();return}
     if(b.dataset.f){finAct(b.dataset.f);return}
@@ -674,6 +708,7 @@ function boot(data){
       case"q-rev":reveal();break;
       case"q-tbtn":startT();break;
       case"q-save":saveQ();break;
+      case"q-hold":holdNx();break;
       case"q-back":leaveQ();break;
       case"b-set":openSet();break;
       case"s-add":if(N()<8){S.teams.push({n:"Team "+(N()+1),s:0});drawSet();render();const n=$("#tn"+(N()-1));n&&n.select()}break;
@@ -703,6 +738,7 @@ function boot(data){
     const t=e.target;
     if(t.id==="o-pen")S.opt.pen=t.checked;
     if(t.id==="o-snd")S.opt.snd=t.checked;
+    if(t.id==="o-spd")S.opt.spd=t.checked;
     if(t.id==="o-t")S.opt.t=+t.value;
     save();
   });
