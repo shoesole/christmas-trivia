@@ -6,7 +6,7 @@ A Christmas trivia party game for a TV or laptop, with phones as answer pads. No
 
 1. Open the site on the laptop that's hooked to the TV. That screen is the game board.
 2. Tap **Join on phones**. Players scan the QR code, or go to the same address and type the 4-letter join code.
-3. Each player types their name. On the board, tap **Make teams of 3 or 4** or **Everyone plays alone**.
+3. Each player types their name. On the board, choose a timer or "Until everyone answers", then tap **Make teams** (3 or 4 per team) or **Play as individuals**. Players wait at the door until you do.
 4. Teams take turns picking a category and point value. Phones show A to D; the board counts answers and marks scores when you reveal.
 
 The board can also be played without phones: tap the teams that got it right.

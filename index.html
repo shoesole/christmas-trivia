@@ -175,7 +175,7 @@ input[type=text]{background:var(--bg2);border:1px solid var(--line);border-radiu
     <label class="chk"><input type="checkbox" id="o-ch"> Show multiple choice answers</label>
     <label class="chk"><input type="checkbox" id="o-pen"> Wrong answers lose points</label>
     <label class="chk"><input type="checkbox" id="o-snd"> Sounds</label>
-    <label class="row"><span>Timer</span><select id="o-t"><option value="0">Off</option><option value="15">15 seconds</option><option value="20">20 seconds</option><option value="30">30 seconds</option><option value="45">45 seconds</option><option value="60">60 seconds</option></select></label>
+    <label class="row"><span>Timer</span><select id="o-t"><option value="15">15 seconds</option><option value="20">20 seconds</option><option value="30">30 seconds</option><option value="45">45 seconds</option><option value="60">60 seconds</option></select></label>
     <div class="row"><button class="pri" id="s-done" type="button">Done</button></div>
   </div>
 </section>
@@ -192,20 +192,24 @@ input[type=text]{background:var(--bg2);border:1px solid var(--line);border-radiu
     <p class="code" id="j-code">····</p>
     <p class="lbl" id="j-url"></p>
     <div class="live" id="j-live">Phones that join will show up here.</div>
-    <div class="row"><button class="pri" id="j-teams" type="button">Make teams of 3 or 4</button><button class="btn" id="j-solo" type="button">Everyone plays alone</button></div>
+    <p class="lbl">How long do players get on each question?</p>
+    <div class="chips" id="j-mode"><button type="button" data-mode="timer" id="j-mt"></button><button type="button" data-mode="all">Until everyone answers</button></div>
+    <div class="row"><button class="pri" id="j-teams" type="button">Make teams</button><button class="btn" id="j-solo" type="button">Play as individuals</button></div>
+    <p class="lbl">Make teams puts 3 or 4 players on each team at random.</p>
     <p class="lbl">Either button starts a fresh game with everyone who has joined.</p>
   </div>
 </section>
 
 <section id="pad" hidden>
   <div class="wrap pad">
-    <h2>Answer pad</h2>
+    <h2 id="p-h">North Pole check-in</h2>
     <div class="row" id="p-joinrow"><input type="text" id="p-code" maxlength="4" placeholder="Join code" autocapitalize="characters" autocomplete="off" aria-label="Join code"><button class="pri" id="p-join" type="button">Join</button></div>
-    <p class="live" id="p-stat">Pick your answer, then hold up your phone when the host says “show me.”</p>
-    <div class="chips" id="p-teams" hidden></div>
+    <p class="live" id="p-stat">Type the join code from the TV to check in.</p>
     <label class="row" id="p-namerow"><span>Your name</span><input type="text" id="p-name" maxlength="24" placeholder="Type your name" autocomplete="given-name"></label>
+    <div id="p-play" hidden>
     <div class="pads"><button type="button" class="pA" data-pk="0">A</button><button type="button" class="pB" data-pk="1">B</button><button type="button" class="pC" data-pk="2">C</button><button type="button" class="pD" data-pk="3">D</button></div>
     <div class="row"><input type="text" id="p-txt" maxlength="40" placeholder="Or type an answer or a wager" aria-label="Typed answer or wager"><button class="pri" id="p-show" type="button">Show it</button></div>
+    </div>
   </div>
 </section>
 
@@ -307,17 +311,18 @@ function openQ(id){
   $("#qa").textContent=(S.opt.ch?L[q[2]]+". ":"")+q[1][q[2]];
   $("#qn").textContent=q[3];
   $("#qans").hidden=true;$("#qaw").hidden=true;$("#q-rev").hidden=false;
-  stopT();$("#qtm").hidden=!S.opt.t;$("#q-fill").style.width="100%";$("#q-fill").classList.remove("low");$("#q-tl").textContent=S.opt.t||"";$("#q-tbtn").textContent="Start timer";
-  $("#qov").hidden=false;$("#q-rev").focus();
+  stopT();$("#qtm").hidden=false;$("#q-fill").style.width="100%";$("#q-fill").classList.remove("low");$("#q-tl").textContent=S.opt.t||30;$("#q-tbtn").textContent="Start timer";
+  if(S.opt.mode==="all")$("#qtm").hidden=true;
+  $("#qov").hidden=false;$("#q-rev").focus();if(S.opt.mode!=="all")startT();
   if(star)chime();
   drawLive();hostPresence();
 }
 function startT(){
   if(tm){stopT();$("#q-tbtn").textContent="Resume timer";return}
   tone([660],.08);
-  const total=S.opt.t*1000;let left=parseFloat($("#q-tl").textContent)*1000;if(!(left>0))left=total;
+  const total=(S.opt.t||30)*1000;let left=parseFloat($("#q-tl").textContent)*1000;if(!(left>0))left=total;
   let last=Date.now();$("#q-tbtn").textContent="Pause timer";
-  tm=setInterval(()=>{const now=Date.now();left-=now-last;last=now;if(left<=0){left=0;stopT();$("#q-tbtn").textContent="Restart timer";$("#q-tl").textContent="0";buzz()}
+  tm=setInterval(()=>{const now=Date.now();left-=now-last;last=now;if(left<=0){left=0;stopT();$("#q-tbtn").textContent="Restart timer";$("#q-tl").textContent="0";buzz();if(cur&&!cur.rev&&room&&players.length)setTimeout(()=>{if(cur&&!cur.rev&&!$("#qov").hidden)reveal()},900)}
     $("#q-fill").style.width=(left/total*100)+"%";$("#q-fill").classList.toggle("low",left<5000);if(left>0)$("#q-tl").textContent=Math.ceil(left/1000)},100);
 }
 function reveal(){
@@ -341,7 +346,7 @@ function saveQ(){
 function closeQ(){stopT();cur=null;$("#qov").hidden=true;render()}
 function undo(){const l=S.log.pop();if(!l)return;l.d.forEach(([i,x])=>{if(S.teams[i])S.teams[i].s-=x});if(l.id)delete S.used[l.id];if(l.turn!=null)S.turn=l.turn;render()}
 
-function openSet(){drawSet();$("#o-ch").checked=S.opt.ch;$("#o-pen").checked=S.opt.pen;$("#o-snd").checked=S.opt.snd;$("#o-t").value=String(S.opt.t);$("#sov").hidden=false;$("#s-done").focus()}
+function openSet(){drawSet();$("#o-ch").checked=S.opt.ch;$("#o-pen").checked=S.opt.pen;$("#o-snd").checked=S.opt.snd;$("#o-t").value=String(S.opt.t||30);$("#sov").hidden=false;$("#s-done").focus()}
 function drawSet(){
   $("#s-teams").innerHTML=S.teams.map((t,i)=>`<div class="row"><span class="dot" style="background:${COL[i%8]}"></span><input type="text" id="tn${i}" data-tn="${i}" value="${esc(t.n)}" maxlength="28" aria-label="Team ${i+1} name"><button type="button" class="btn" data-rm="${i}" ${N()<=2?"disabled":""}>Remove</button></div>`).join("");
   $("#s-add").disabled=N()>=8;
@@ -385,7 +390,7 @@ function hostPresence(){
   const asg={};players.forEach(p=>{const a=S.asg&&S.asg[p.peer];if(Number.isInteger(a))asg[p.peer]=a});
   room.presence({role:"host",teams:S.teams.map(t=>t.n.slice(0,28)),q,open,ch:!!S.opt.ch,asg}).catch(()=>{});
 }
-function tiOf(p){const a=S.asg&&S.asg[p.peer],x=p.presence||{},t=Number.isInteger(a)?a:x.ti;return Number.isInteger(t)&&t>=0&&t<N()?t:null}
+function tiOf(p){const a=S.asg&&S.asg[p.peer],x=p.presence||{},t=a;return Number.isInteger(t)&&t>=0&&t<N()?t:null}
 function nmOf(p){const x=p.presence&&p.presence.nm;return typeof x==="string"&&x.trim()?x.trim().slice(0,24):"Someone"}
 function okPick(p,q){const x=p.presence||{};return x.role==="player"&&x.q===q&&Number.isInteger(x.pick)&&x.pick>=0&&x.pick<4&&tiOf(p)!=null}
 function picks(q){ // each team's answer: the letter most of its phones picked (ties go to the latest)
@@ -399,14 +404,18 @@ function drawLive(){
   const k=picks(cur.id),got=S.teams.map((t,i)=>k[i]==null?null:(cur.rev?`${t.n}: ${L[k[i]]}${k[i]===cur.q[2]?" ✓":" ✗"}`:t.n)).filter(Boolean);
   el.hidden=false;
   el.textContent=got.length?(cur.rev?"Phone answers: ":`Phone answers in (${got.length} of ${N()}): `)+got.join(", "):"Waiting for phone answers…";
+  // everyone on a team has answered: reveal on its own
+  const onT=players.filter(p=>tiOf(p)!=null);
+  if(!cur.rev&&!cur.auto&&onT.length&&onT.every(p=>okPick(p,cur.id))){const c=cur;c.auto=true;setTimeout(()=>{if(cur===c&&!c.rev&&!$("#qov").hidden)reveal()},1200)}
 }
+function drawMode(){const m=S.opt.mode==="all"?"all":"timer";$("#j-mt").textContent=`${S.opt.t||30}-second timer`;[...document.querySelectorAll("[data-mode]")].forEach(b=>{const on=b.dataset.mode===m;b.classList.toggle("sel",on);b.setAttribute("aria-pressed",on)})}
 function drawJoin(){
   const el=$("#j-live");
   if(!room){el.textContent=net.st==="fail"?"Couldn't open the game for phones. Check the internet connection and reload. Players can still use the answer pad as a card to hold up.":"Opening the game for phones…";return}
-  if(!players.length){el.textContent="No phones connected yet. Players scan the code and type their name.";return}
+  if(!players.length){el.textContent="No phones yet. Players scan the code and type their name, then you let them in.";return}
   const by=S.teams.map(()=>[]),wait=[];
   players.forEach(p=>{const t=tiOf(p);(t==null?wait:by[t]).push(esc(nmOf(p)))});
-  el.innerHTML=`<b>${players.length} ${players.length>1?"people":"person"} joined</b>`+S.teams.map((t,i)=>by[i].length?`<br>${esc(t.n)}: ${by[i].join(", ")}`:"").join("")+(wait.length?`<br>Not on a team yet: ${wait.join(", ")}`:"");
+  el.innerHTML=`<b>${players.length} ${players.length>1?"people":"person"} joined</b>`+S.teams.map((t,i)=>by[i].length?`<br>${esc(t.n)}: ${by[i].join(", ")}`:"").join("")+(wait.length?`<br>Waiting at the door: ${wait.join(", ")}`:"");
 }
 function makeTeams(solo){
   const ps=players.slice();
@@ -426,16 +435,25 @@ function drawPad(){
   const live=!!(room&&host),hq=hostQ(),open=live&&host.presence.open===true;
   if(live&&P.q!==null&&P.q!==hq){P.pick=null;P.q=null;playerPresence()}
   const tt=hostTeams(),as=live?myAsg():null;
-  if(as!=null&&P.ti!==as){P.ti=as;playerPresence()}
-  $("#p-teams").hidden=!live||as!=null;
-  if(live)$("#p-teams").innerHTML=tt.map((n,i)=>`<button type="button" data-pt="${i}" class="${P.ti===i?"sel":""}" aria-pressed="${P.ti===i}">${esc(n)}</button>`).join("");
-  [...document.querySelectorAll("[data-pk]")].forEach(b=>b.classList.toggle("sel",+b.dataset.pk===P.pick));
-  let msg="Pick your answer, then hold up your phone when the host says “show me.”";
+  if(live&&P.ti!==as){P.ti=as;P.pick=null;P.q=null;playerPresence()}
+  const inn=live&&as!=null,nm=P.name.trim();
+  $("#p-play").hidden=!(inn||net.st==="fail");
+  $("#p-namerow").hidden=inn;
   $("#p-joinrow").hidden=net.st==="on"||net.st==="connecting";
-  if(net.st==="connecting")msg=`Joining game ${net.code}…`;
-  if(net.st==="fail")msg=net.err==="nocode"?`No game found for code ${net.code}. Check the code with the host. You can still use the answer card.`:"Can't connect right now. You can still use the answer card.";
-  if(room&&!host)msg="Connected. Waiting for the host to open the game board.";
-  if(live)msg=!P.name.trim()?"Type your name, then wait for the host to make teams.":P.ti==null?"Waiting for the host to make teams, or tap a team to join it.":(as!=null?`You're on ${tt[P.ti]||"a team"}. `:"")+(open?(P.pick!=null&&P.q===hq?`Locked in: ${L[P.pick]}. You can change it until the host reveals.`:"Question open. Tap your answer."):"Waiting for the next question.");
+  $("#p-h").textContent=inn?(tt[as]===nm?nm:tt[as]||"Your team"):"North Pole check-in";
+  [...document.querySelectorAll("[data-pk]")].forEach(b=>b.classList.toggle("sel",+b.dataset.pk===P.pick));
+  let msg="Type the join code from the TV and your name to check in at the North Pole.";
+  if(net.st==="connecting")msg=`Knocking on the North Pole door for game ${net.code}…`;
+  if(net.st==="fail")msg=net.err==="nocode"?`The Elves can't find game ${net.code}. Check the code on the TV. Meanwhile you can hold up an answer card.`:"The sleigh lost its signal. Check your connection. Meanwhile you can hold up an answer card.";
+  if(room&&!host)msg="You made it to the North Pole gate. Waiting for the host to open the game.";
+  if(live){
+    if(!nm)msg="Type your name so the Elves can find you on the list.";
+    else if(!inn)msg=`You're on the list, ${nm}! Hang tight while the Elves let everyone in.`;
+    else{
+      const who=tt[as]===nm?"You're playing solo. ":`You're on Team ${tt[as]}. `;
+      msg="The Elves let you in! "+who+(open?(P.pick!=null&&P.q===hq?`Locked in: ${L[P.pick]}. You can change it until the host reveals.`:"Question's up. Tap your answer!"):"Grab some cocoa while you wait for the next question.");
+    }
+  }
   $("#p-stat").textContent=msg;
   if(!$("#p-name").matches(":focus"))$("#p-name").value=P.name;
 }
@@ -447,7 +465,7 @@ function showBig(txt,cls,sub){
 function pickAns(i){
   P.pick=i;let sub="";
   if(room&&host&&host.presence.open===true&&hostQ()){
-    if(P.ti==null)sub="Pick your team to send answers to the host.";
+    if(P.ti==null)sub="Hold on, the Elves haven't let you in yet.";
     else{P.q=hostQ();playerPresence();sub="Sent to the host"}
   }
   drawPad();showBig(L[i],PC[i],sub);
@@ -561,13 +579,13 @@ function boot(data){
   document.addEventListener("click",e=>{
     const b=e.target.closest("button");if(!b)return;
     if(b.dataset.id){openQ(b.dataset.id);return}
+    if(b.dataset.mode){S.opt.mode=b.dataset.mode;save();drawMode();return}
     if(b.dataset.adj){const i=+b.dataset.adj,x=+b.dataset.d;S.teams[i].s+=x;S.log.push({d:[[i,x]]});render();return}
     if(b.dataset.mk){const i=+b.dataset.mk,m=cur.m[i]||0;cur.m[i]=m===0?1:(m===1&&S.opt.pen?-1:0);drawMarks();return}
     if(b.dataset.rm){const r=+b.dataset.rm;S.teams.splice(r,1);for(const k in S.asg){if(S.asg[k]===r)delete S.asg[k];else if(S.asg[k]>r)S.asg[k]--}S.log=[];drawSet();render();return}
     if(b.dataset.fm){const i=+b.dataset.fm;S.fin.m[i]=!S.fin.m[i];drawFin();save();return}
     if(b.dataset.f){finAct(b.dataset.f);return}
     if(b.dataset.pk){pickAns(+b.dataset.pk);return}
-    if(b.dataset.pt){P.ti=+b.dataset.pt;P.pick=null;P.q=null;playerPresence();drawPad();return}
     switch(b.id){
       case"q-rev":reveal();break;
       case"q-tbtn":startT();break;
@@ -578,7 +596,7 @@ function boot(data){
       case"s-done":$("#sov").hidden=true;render();break;
       case"b-undo":undo();break;
       case"b-fin":openFin();break;
-      case"b-join":$("#jov").hidden=false;updNet();$("#j-close").focus();break;
+      case"b-join":drawMode();$("#jov").hidden=false;updNet();$("#j-close").focus();break;
       case"j-close":$("#jov").hidden=true;break;
       case"p-join":{const c=$("#p-code").value.toUpperCase().replace(/[^A-Z]/g,"");if(c.length===4){history.replaceState(null,"","?join="+c+"#pad");if(!room&&net.st==="off")startPlayer(c);else location.reload()}}break;
       case"j-teams":makeTeams(false);break;
