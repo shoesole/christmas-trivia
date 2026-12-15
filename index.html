@@ -40,6 +40,15 @@ h1{font-family:'Berkshire Swash',Georgia,serif;font-weight:400;font-size:clamp(3
 .cat{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center;font-weight:900;font-size:clamp(13px,1.45vw,20px);line-height:1.15;display:grid;place-items:center;min-height:clamp(56px,8vh,84px)}
 .tile{font-size:clamp(22px,3.2vw,46px);font-weight:900;color:var(--gold);background:linear-gradient(#cf1c41,#8f0f27);min-height:clamp(56px,11vh,112px);box-shadow:inset 0 -5px 0 rgba(0,0,0,.25),inset 0 2px 0 rgba(255,255,255,.18);text-shadow:0 2px 0 rgba(0,0,0,.35);padding:0}
 .tile:hover:not(:disabled){background:linear-gradient(#e02a50,#a3132f)}
+#board .tile{min-height:clamp(26px,4.5vh,44px);font-size:clamp(13px,1.4vw,18px);cursor:default}
+#board .tile.nx{outline:3px solid var(--gold);outline-offset:2px}
+#board .cat{min-height:clamp(40px,6vh,60px);font-size:clamp(12px,1.2vw,16px)}
+.next{display:flex;justify-content:center;margin:clamp(14px,2vw,22px) 0}
+.next .pri{font-size:clamp(20px,2.4vw,30px);padding:16px 34px}
+.lb{list-style:none;margin:10px 0 16px;padding:0;display:grid;gap:8px}
+.lb li{display:grid;grid-template-columns:2.2em auto minmax(0,1fr) auto;align-items:center;gap:10px;background:var(--bg2);border-radius:12px;padding:10px 14px;font-size:clamp(18px,2vw,26px);font-weight:800}
+.lb li .pts{font-size:inherit}
+.lb li:first-child{border:2px solid var(--gold)}
 .tile:disabled{background:rgba(255,255,255,.04);border:1px dashed var(--line);box-shadow:none;cursor:default;color:transparent;text-shadow:none}
 .bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin:clamp(14px,2vw,22px) 0 10px}
 #turn{font-size:clamp(17px,1.8vw,24px);margin:0}
@@ -122,7 +131,7 @@ input[type=text]{background:var(--bg2);border:1px solid var(--line);border-radiu
 #board{grid-template-columns:minmax(0,1fr)}
 .col{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:auto auto;gap:6px}
 .cat{grid-column:1/-1;min-height:0;padding:8px;font-size:15px}
-.tile{min-height:52px;font-size:19px}
+#board .tile{min-height:30px;font-size:14px}
 .chs{grid-template-columns:minmax(0,1fr)}
 #scores{grid-template-columns:repeat(2,minmax(0,1fr))}
 .pts{font-size:24px}
@@ -135,27 +144,28 @@ input[type=text]{background:var(--bg2);border:1px solid var(--line);border-radiu
 <header>
   <div class="ttl">
     <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 2l7.6 20.4L61 24l-16.7 13.4L50.3 60 32 47.6 13.7 60l6-22.6L3 24l21.4-1.6z" fill="#f4c95d"/><path d="M32 2l7.6 20.4L61 24l-16.7 13.4L32 32z" fill="#ffe39a"/><path d="M32 32l18.3 28L32 47.6z" fill="#d9a93a"/></svg>
-    <div><h1>Christmas trivia night</h1><p class="sub">Pick a category and points. Every team answers, then the host reveals.</p></div>
+    <div><h1>Christmas trivia night</h1><p class="sub">Questions run in order: every 100, then every 200, up to 500, with a leaderboard after each round.</p></div>
   </div>
   <div class="ctl">
     <button class="btn" id="b-join" type="button">Join on phones</button>
     <button class="btn" id="b-set" type="button">Teams and settings</button>
     <button class="btn" id="b-undo" type="button">Undo</button>
     <button class="btn" id="b-full" type="button">Full screen</button>
-    <button class="pri" id="b-fin" type="button">Final round</button>
   </div>
 </header>
 <main>
-  <div id="board"></div>
   <div class="bar"><p id="turn"></p><button class="btn" id="b-new" type="button">New game</button></div>
+  <div class="next"><button class="pri" id="b-next" type="button">Start round 1</button></div>
   <div id="scores"></div>
+  <div class="bar"><p class="lbl" style="margin:0">Progress</p></div>
+  <div id="board" aria-label="Progress"></div>
 </main>
-<footer>One square on the board hides the Star of Bethlehem: double points. Scores are saved in this browser, so a refresh won't lose the game. Players answer on their phones: tap Join on phones for the QR code and join code.</footer>
+<footer>One question hides the Star of Bethlehem: double points. The final question is worth 1,000. Scores are saved in this browser, so a refresh won't lose the game. Players answer on their phones: tap Join on phones for the QR code and join code.</footer>
 </div>
 
 <section class="ov" id="qov" hidden role="dialog" aria-modal="true" aria-labelledby="qt">
   <div class="card">
-    <div class="meta"><span id="qm"></span><button class="btn" id="q-back" type="button">Back to board</button></div>
+    <div class="meta"><span id="qm"></span><button class="btn" id="q-back" type="button">Pause</button></div>
     <div class="star" id="qstar" hidden>Star of Bethlehem! This one is worth double.</div>
     <p class="qt" id="qt"></p>
     <ol class="chs" id="qch"></ol>
@@ -171,13 +181,21 @@ input[type=text]{background:var(--bg2);border:1px solid var(--line);border-radiu
   </div>
 </section>
 
+<section class="ov" id="lov" hidden role="dialog" aria-modal="true" aria-labelledby="l-h">
+  <div class="card" style="max-width:720px">
+    <h2 id="l-h"></h2>
+    <ol class="lb" id="l-list"></ol>
+    <p class="lbl" id="l-sub"></p>
+    <div class="row"><button class="pri" id="l-go" type="button"></button><button class="btn" id="l-close" type="button">Back to scoreboard</button></div>
+  </div>
+</section>
+
 <section class="ov" id="sov" hidden role="dialog" aria-modal="true" aria-labelledby="s-h">
   <div class="card set" style="margin:0 auto">
     <h2 id="s-h">Teams and settings</h2>
     <p class="lbl">Rename teams to fit your group. Two to eight teams.</p>
     <div id="s-teams" style="display:grid;gap:8px"></div>
     <div class="row"><button class="btn" id="s-add" type="button">Add a team</button></div>
-    <label class="chk"><input type="checkbox" id="o-ch"> Show multiple choice answers</label>
     <label class="chk"><input type="checkbox" id="o-pen"> Wrong answers lose points</label>
     <label class="chk"><input type="checkbox" id="o-snd"> Sounds</label>
     <label class="row"><span>Timer</span><select id="o-t"><option value="15">15 seconds</option><option value="20">20 seconds</option><option value="30">30 seconds</option><option value="45">45 seconds</option><option value="60">60 seconds</option></select></label>
@@ -215,7 +233,6 @@ input[type=text]{background:var(--bg2);border:1px solid var(--line);border-radiu
     <label class="row" id="p-namerow"><span>Your name</span><input type="text" id="p-name" maxlength="24" placeholder="Type your name" autocomplete="given-name"></label>
     <div id="p-play" hidden>
     <div class="pads" id="p-pads"><button type="button" class="pA" data-pk="0"><b>A</b><span></span></button><button type="button" class="pB" data-pk="1"><b>B</b><span></span></button><button type="button" class="pC" data-pk="2"><b>C</b><span></span></button><button type="button" class="pD" data-pk="3"><b>D</b><span></span></button></div>
-    <div class="row" id="p-txtrow"><input type="text" id="p-txt" maxlength="40" placeholder="Type your final answer" aria-label="Final answer"><button class="pri" id="p-show" type="button">Show it</button></div>
     </div>
   </div>
 </section>
@@ -273,6 +290,7 @@ const CATS=[
 ["Where does the X in “Xmas” come from?",["The Roman numeral ten","The Greek letter chi","A symbol for the cross","A shortcut from old newspapers"],1,"Chi (X) is the first letter of Christos, Greek for Christ."]]}
 ];
 const FIN={c:"Prophecy",q:"Which Old Testament prophet foretold that a ruler of Israel would come from Bethlehem?",ch:["Isaiah","Micah","Jeremiah","Malachi"],a:1,n:"Micah 5:2, quoted to Herod in Matthew 2:6"};
+const TIEQ=["Tiebreaker! Add up every gift in “The Twelve Days of Christmas,” counting every repeat in every verse. How many gifts is that?",["78","144","300","364"],3,"1 + 3 + 6 + 10 + 15 + 21 + 28 + 36 + 45 + 55 + 66 + 78 = 364"];
 const TIE={q:"Add up every gift in “The Twelve Days of Christmas,” counting every repeat in every verse. How many gifts is that? Closest team wins.",a:"364",n:"1 + 3 + 6 + 10 + 15 + 21 + 28 + 36 + 45 + 55 + 66 + 78"};
 const VAL=[100,200,300,400,500];
 const COL=["#f4c95d","#7fd1ae","#ff8fa3","#9cc9ff","#e7b6ff","#ffb36b","#c6e58b","#ffffff"];
@@ -297,20 +315,53 @@ const chime=()=>tone([784,988,1175,1568],.13);
 const buzz=()=>tone([220,165],.28,"square");
 const N=()=>S.teams.length;
 
+const ORDER=[];for(let qi=0;qi<5;qi++)for(let ci=0;ci<6;ci++)ORDER.push(ci+"-"+qi);
+const rowDone=qi=>CATS.every((c,ci)=>S.used[ci+"-"+qi]);
+function ranked(){return S.teams.map((t,i)=>({n:t.n,s:t.s,i})).sort((a,b)=>b.s-a.s)}
+function tied(){const r=ranked();return r.length>1&&r[0].s===r[1].s}
+function nextId(){const n=ORDER.find(id=>!S.used[id]);if(n)return n;if(!S.used.F)return "F";if(tied()&&!S.used.T)return "T";return null}
+function nextLabel(id){
+  if(!id)return "See final standings";
+  if(id==="F")return "Final question";
+  if(id==="T")return "Tiebreaker question";
+  const [ci,qi]=id.split("-").map(Number);return ci===0?`Start round ${qi+1}`:"Next question";
+}
 function render(){
-  $("#board").innerHTML=CATS.map((c,ci)=>`<div class="col"><div class="cat">${c.n}</div>${VAL.map((v,qi)=>{const id=ci+"-"+qi,u=S.used[id];return `<button class="tile" type="button" data-id="${id}" ${u?"disabled":""} aria-label="${c.n}, ${v} points${u?", done":""}">${v}</button>`}).join("")}</div>`).join("");
-  const up=S.turn%N();
-  $("#turn").innerHTML=Object.keys(S.used).length>=30?"Board cleared. Time for the <b>final round</b>.":`Up to pick: <b>${esc(S.teams[up].n)}</b>`;
-  $("#scores").innerHTML=S.teams.map((t,i)=>`<div class="team${i===up?" up":""}"><span class="dot" style="background:${COL[i%8]}"></span><span class="tn">${esc(t.n)}</span><span class="pts">${t.s}</span><span class="adj"><button type="button" data-adj="${i}" data-d="-100" aria-label="Take 100 from ${esc(t.n)}">−100</button><button type="button" data-adj="${i}" data-d="100" aria-label="Give 100 to ${esc(t.n)}">+100</button></span></div>`).join("");
+  const nx=nextId();
+  $("#board").innerHTML=CATS.map((c,ci)=>`<div class="col"><div class="cat">${c.n}</div>${VAL.map((v,qi)=>{const id=ci+"-"+qi,u=S.used[id];return `<button class="tile${id===nx?" nx":""}" type="button" tabindex="-1" disabled aria-label="${c.n}, ${v} points${u?", done":""}" style="${u?"":"opacity:1;color:var(--gold);background:linear-gradient(#cf1c41,#8f0f27);border:0"}">${v}</button>`}).join("")}</div>`).join("");
+  const done=ORDER.filter(id=>S.used[id]).length;
+  $("#turn").innerHTML=nx===null?"Game over. <b>Merry Christmas!</b>":nx==="F"?"All five rounds done. Up next: the <b>final question</b>, worth 1,000.":nx==="T"?"A tie at the top! Up next: the <b>tiebreaker</b>.":`Round <b>${+nx.split("-")[1]+1} of 5</b> · ${done} of 30 questions done`;
+  $("#b-next").textContent=nextLabel(nx);
+  const order=ranked();
+  $("#scores").innerHTML=order.map(({i})=>{const t=S.teams[i];return `<div class="team"><span class="dot" style="background:${COL[i%8]}"></span><span class="tn">${esc(t.n)}</span><span class="pts">${t.s}</span><span class="adj"><button type="button" data-adj="${i}" data-d="-100" aria-label="Take 100 from ${esc(t.n)}">−100</button><button type="button" data-adj="${i}" data-d="100" aria-label="Give 100 to ${esc(t.n)}">+100</button></span></div>`}).join("");
   $("#b-undo").disabled=!S.log.length;$("#b-undo").style.opacity=S.log.length?1:.45;
   save();hostPresence();
+}
+function showLB(title,sub){
+  const r=ranked(),nx=nextId();
+  $("#l-h").textContent=title;
+  $("#l-list").innerHTML=r.map((x,k)=>`<li><span>${r.findIndex(y=>y.s===x.s)+1}</span><span class="dot" style="background:${COL[x.i%8]}"></span><span class="tn">${esc(x.n)}</span><span class="pts">${x.s}</span></li>`).join("");
+  $("#l-sub").textContent=sub||"";
+  $("#l-go").textContent=nx?nextLabel(nx):"Play again";
+  $("#lov").hidden=false;$("#l-go").focus();
+}
+function finalLB(){const r=ranked(),top=r.filter(x=>x.s===r[0].s).map(x=>x.n);showLB("Final standings",top.length>1?`It's a shared win: ${top.join(" and ")}. Merry Christmas!`:`Merry Christmas, ${top[0]}!`);chime()}
+function goNext(){const nx=nextId();$("#lov").hidden=true;if(nx)openQ(nx);else finalLB()}
+function afterQ(id){
+  if(id==="F"||id==="T"){if(nextId()==="T")showLB("It's a tie at the top!","One more question decides it.");else finalLB();return}
+  const qi=+id.split("-")[1];
+  if(rowDone(qi))showLB(`Leaderboard after round ${qi+1} of 5`,qi<4?`Round ${qi+2} is worth ${VAL[qi+1]} points a question.`:"Next is the final question, worth 1,000 points.");
+  else openQ(nextId());
 }
 
 function stopT(){if(tm){clearInterval(tm);tm=null}}
 function openQ(id){
-  const [ci,qi]=id.split("-").map(Number),q=CATS[ci].q[qi],star=id===S.star;
-  cur={id,ci,qi,v:VAL[qi]*(star?2:1),q,rev:false,m:{}};
-  $("#qm").textContent=`${CATS[ci].n} · ${cur.v} points`;
+  let q,star=false,v,label;
+  if(id==="F"){q=[FIN.q,FIN.ch,FIN.a,FIN.n];v=1000;label=`Final question · ${FIN.c} · 1,000 points`}
+  else if(id==="T"){q=TIEQ;v=100;label="Tiebreaker · 100 points"}
+  else{const [ci,qi]=id.split("-").map(Number);q=CATS[ci].q[qi];star=id===S.star;v=VAL[qi]*(star?2:1);label=`Round ${qi+1} · ${CATS[ci].n} · ${v} points`}
+  cur={id,v,q,rev:false,m:{}};
+  $("#qm").textContent=label;
   $("#qstar").hidden=!star;
   $("#qt").textContent=q[0];
   const ch=$("#qch");ch.hidden=!S.opt.ch;
@@ -329,7 +380,7 @@ function startT(){
   tone([660],.08);
   const total=(S.opt.t||30)*1000;let left=parseFloat($("#q-tl").textContent)*1000;if(!(left>0))left=total;
   let last=Date.now();$("#q-tbtn").textContent="Pause timer";
-  tm=setInterval(()=>{const now=Date.now();left-=now-last;last=now;if(left<=0){left=0;stopT();$("#q-tbtn").textContent="Restart timer";$("#q-tl").textContent="0";buzz();if(cur&&!cur.rev&&room&&players.length)setTimeout(()=>{if(cur&&!cur.rev&&!$("#qov").hidden)reveal()},900)}
+  tm=setInterval(()=>{const now=Date.now();left-=now-last;last=now;if(left<=0){left=0;stopT();$("#q-tbtn").textContent="Restart timer";$("#q-tl").textContent="0";buzz();if(cur&&!cur.rev)setTimeout(()=>{if(cur&&!cur.rev&&!$("#qov").hidden)reveal()},900)}
     $("#q-fill").style.width=(left/total*100)+"%";$("#q-fill").classList.toggle("low",left<5000);if(left>0)$("#q-tl").textContent=Math.ceil(left/1000)},100);
 }
 function reveal(){
@@ -348,13 +399,13 @@ function saveQ(){
   const d=[];for(const k in cur.m)if(cur.m[k])d.push([+k,cur.m[k]*cur.v]);
   d.forEach(([i,x])=>S.teams[i].s+=x);
   S.used[cur.id]=1;S.log.push({id:cur.id,d,turn:S.turn});S.turn++;
-  closeQ();if(d.some(x=>x[1]>0))chime();
+  const id=cur.id;closeQ();if(d.some(x=>x[1]>0))chime();afterQ(id);
 }
 function closeQ(){stopT();cur=null;$("#qov").hidden=true;render()}
 function leaveQ(){if(cur&&cur.rev)saveQ();else closeQ()} // after the reveal, points always count
 function undo(){const l=S.log.pop();if(!l)return;l.d.forEach(([i,x])=>{if(S.teams[i])S.teams[i].s-=x});if(l.id)delete S.used[l.id];if(l.turn!=null)S.turn=l.turn;render()}
 
-function openSet(){drawSet();$("#o-ch").checked=S.opt.ch;$("#o-pen").checked=S.opt.pen;$("#o-snd").checked=S.opt.snd;$("#o-t").value=String(S.opt.t||30);$("#sov").hidden=false;$("#s-done").focus()}
+function openSet(){drawSet();$("#o-pen").checked=S.opt.pen;$("#o-snd").checked=S.opt.snd;$("#o-t").value=String(S.opt.t||30);$("#sov").hidden=false;$("#s-done").focus()}
 function drawSet(){
   $("#s-teams").innerHTML=S.teams.map((t,i)=>`<div class="row"><span class="dot" style="background:${COL[i%8]}"></span><input type="text" id="tn${i}" data-tn="${i}" value="${esc(t.n)}" maxlength="28" aria-label="Team ${i+1} name"><button type="button" class="btn" data-rm="${i}" ${N()<=2?"disabled":""}>Remove</button></div>`).join("");
   $("#s-add").disabled=N()>=8;
@@ -431,7 +482,7 @@ function drawJoin(){
   if(wait.length)h+=`<br>Waiting at the door: ${wait.join(", ")}`;
   if(set&&!wait.length)h+=`<br><span class="ok">All set! Tap Start the game when everyone's ready.</span>`;
   else if(set&&wait.length)h+=`<br>New arrivals: tap Make teams or Play as individuals again to let them in.`;
-  el.innerHTML=h;$("#j-close").textContent=set?"Start the game":"Back to board";
+  el.innerHTML=h;$("#j-close").textContent=!idle()?"Back to the game":set?"Start the game":"Back to scoreboard";
 }
 function makeTeams(solo){
   const ps=players.slice();
@@ -454,11 +505,9 @@ function drawPad(){
   const tt=hostTeams(),as=live?myAsg():null;
   if(live&&P.ti!==as){P.ti=as;P.pick=null;P.q=null;playerPresence()}
   const inn=live&&as!=null,nm=P.name.trim();
-  const opts=live&&Array.isArray(host.presence.opts)?host.presence.opts:null,fin=hq==="final";
-  const showPads=net.st==="fail"&&!live||inn&&open&&!fin&&!!opts;
-  $("#p-play").hidden=!(showPads||inn&&fin);
-  $("#p-pads").hidden=!showPads;$("#p-txtrow").hidden=!(inn&&fin);
-  $("#p-pads").classList.toggle("bare",!opts);
+  const opts=live&&Array.isArray(host.presence.opts)?host.presence.opts:null;
+  const showPads=inn&&open&&!!opts;
+  $("#p-play").hidden=!showPads;
   [...document.querySelectorAll("#p-pads button span")].forEach((sp,i)=>sp.textContent=opts&&typeof opts[i]==="string"?opts[i]:"");
   $("#p-namerow").hidden=inn;
   $("#p-joinrow").hidden=net.st==="on"||net.st==="connecting";
@@ -466,14 +515,14 @@ function drawPad(){
   [...document.querySelectorAll("[data-pk]")].forEach(b=>b.classList.toggle("sel",+b.dataset.pk===P.pick));
   let msg="Type the join code from the TV and your name to check in at the North Pole.";
   if(net.st==="connecting")msg=`Knocking on the North Pole door for game ${net.code}…`;
-  if(net.st==="fail")msg=net.err==="nocode"?`The Elves can't find game ${net.code}. Check the code on the TV. Meanwhile you can hold up an answer card.`:"The sleigh lost its signal. Check your connection. Meanwhile you can hold up an answer card.";
+  if(net.st==="fail")msg=net.err==="nocode"?`The Elves can't find game ${net.code}. Check the code on the TV.`:"The sleigh lost its signal. Check your connection.";
   if(room&&!host)msg="You made it to the North Pole gate. Waiting for the host to open the game.";
   if(live){
     if(!nm)msg="Type your name so the Elves can find you on the list.";
     else if(!inn)msg=`You're on the list, ${nm}! Hang tight while the Elves let everyone in.`;
     else{
       const who=tt[as]===nm?"You're playing solo. ":`You're on Team ${tt[as]}. `;
-      msg="The Elves let you in! "+who+(fin?(open?"Final round! Type your answer, tap Show it, and hold up your phone when the host asks.":"Final round! Watch the TV."):open&&!opts?"Question's up. Talk it over with your team and call out your answer.":open?(P.pick!=null&&P.q===hq?`Locked in: ${L[P.pick]}. You can change it until the host reveals.`:"Question's up. Tap your answer!"):"Grab some cocoa while you wait for the next question.");
+      msg="The Elves let you in! "+who+(open&&!opts?"Question's up. Watch the TV.":open?(P.pick!=null&&P.q===hq?`Locked in: ${L[P.pick]}. You can change it until the host reveals.`:"Question's up. Tap your answer!"):"Grab some cocoa while you wait for the next question.");
     }
   }
   $("#p-stat").textContent=msg;
@@ -485,13 +534,9 @@ function showBig(txt,cls,sub){
   $("#bT").textContent=teamLabel();$("#bS").textContent=sub||"";b.hidden=false;b.focus();
 }
 function pickAns(i){
-  P.pick=i;let sub="";
-  if(room&&host&&host.presence.open===true&&hostQ()){
-    if(P.ti==null)sub="Hold on, the Elves haven't let you in yet.";
-    else{P.q=hostQ();playerPresence();sub="Sent to the host"}
-  }
-  const o=host&&host.presence&&Array.isArray(host.presence.opts)?host.presence.opts[i]:"";
-  drawPad();showBig(L[i],PC[i],[typeof o==="string"?o:"",sub].filter(Boolean).join(" · "));
+  if(!(room&&host&&host.presence.open===true&&hostQ()&&P.ti!=null))return;
+  P.pick=i;P.q=hostQ();playerPresence();drawPad();
+  try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}
 }
 function onRoom(){
   if(!room)return;
@@ -609,7 +654,7 @@ function boot(data){
   let d=data&&data.teams?data:null;
   if(!d){try{d=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){d=null}}
   S=d&&Array.isArray(d.teams)&&d.teams.length?Object.assign(fresh(),d):fresh();
-  S.opt=Object.assign({ch:true,pen:false,t:30,snd:true},S.opt);
+  S.opt=Object.assign({ch:true,pen:false,t:30,snd:true},S.opt);S.opt.ch=true;
   if(!S.asg||typeof S.asg!=="object")S.asg={};
   // a game last touched more than 12 hours ago is over: start a fresh one
   if(S.at&&Date.now()-S.at>12*3600e3){S=fresh(S);S.asg={}}
@@ -634,13 +679,14 @@ function boot(data){
       case"s-add":if(N()<8){S.teams.push({n:"Team "+(N()+1),s:0});drawSet();render();const n=$("#tn"+(N()-1));n&&n.select()}break;
       case"s-done":$("#sov").hidden=true;render();break;
       case"b-undo":undo();break;
-      case"b-fin":openFin();break;
+      case"b-next":goNext();break;
+      case"l-go":if(nextId())goNext();else{$("#lov").hidden=true;$("#cov").hidden=false;$("#c-no").focus()}break;
+      case"l-close":$("#lov").hidden=true;break;
       case"b-join":drawMode();$("#jov").hidden=false;updNet();$("#j-close").focus();break;
-      case"j-close":$("#jov").hidden=true;break;
+      case"j-close":{const go=idle()&&players.some(p=>tiOf(p)!=null);$("#jov").hidden=true;if(go)goNext()}break;
       case"p-join":{const c=$("#p-code").value.toUpperCase().replace(/[^A-Z]/g,"");if(c.length===4){history.replaceState(null,"","?join="+c+"#pad");if(!room&&net.st==="off")startPlayer(c);else location.reload()}}break;
       case"j-teams":makeTeams(false);break;
       case"j-solo":makeTeams(true);break;
-      case"p-show":{const t=$("#p-txt").value.trim();if(t)showBig(t,"pT","")}break;
       case"b-new":$("#cov").hidden=false;$("#c-no").focus();break;
       case"c-no":$("#cov").hidden=true;break;
       case"c-yes":S=fresh(S);S.asg={};$("#cov").hidden=true;render();openLobby();break;
@@ -655,7 +701,6 @@ function boot(data){
   });
   document.addEventListener("change",e=>{
     const t=e.target;
-    if(t.id==="o-ch")S.opt.ch=t.checked;
     if(t.id==="o-pen")S.opt.pen=t.checked;
     if(t.id==="o-snd")S.opt.snd=t.checked;
     if(t.id==="o-t")S.opt.t=+t.value;
@@ -663,11 +708,11 @@ function boot(data){
   });
   document.addEventListener("keydown",e=>{
     if(!$("#big").hidden&&(e.key==="Enter"||e.key===" "||e.key==="Escape")){e.preventDefault();$("#big").hidden=true;return}
-    if(e.key==="Enter"&&e.target.id==="p-txt"){$("#p-show").click();return}
     if(e.key==="Enter"&&e.target.id==="p-code"){$("#p-join").click();return}
     if(e.key!=="Escape")return;
     if(!$("#cov").hidden)$("#cov").hidden=true;
     else if(!$("#jov").hidden)$("#jov").hidden=true;
+    else if(!$("#lov").hidden)$("#lov").hidden=true;
     else if(!$("#qov").hidden)leaveQ();
     else if(!$("#sov").hidden){$("#sov").hidden=true;render()}
     else if(!$("#fov").hidden){$("#fov").hidden=true;render()}

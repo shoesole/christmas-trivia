@@ -4,12 +4,11 @@ A Christmas trivia party game for a TV or laptop, with phones as answer pads. No
 
 ## Playing
 
-1. Open the site on the laptop that's hooked to the TV. That screen is the game board.
-2. Tap **Join on phones**. Players scan the QR code, or go to the same address and type the 4-letter join code.
-3. Each player types their name. On the board, choose a timer or "Until everyone answers", then tap **Make teams** (3 or 4 per team) or **Play as individuals**. Players wait at the door until you do.
-4. Teams take turns picking a category and point value. Phones show A to D; the board counts answers and marks scores when you reveal.
-
-The board can also be played without phones: tap the teams that got it right.
+1. Open the site on the laptop that's hooked to the TV. It opens to the join lobby.
+2. Players scan the QR code, or go to the same address and type the 4-letter join code, then type their name.
+3. Choose a 30-second timer or "Until everyone answers", then tap **Make teams** (3 or 4 per team) or **Play as individuals**, then **Start the game**.
+4. Questions run in order: all six 100-point questions, then the 200s, up to the 500s. Players tap A, B, C or D on their phones. The answer is revealed when time runs out or everyone has answered, and points are added when you tap **Next question**.
+5. A leaderboard shows after each round. Then comes a final question worth 1,000 points, and a tiebreaker if the top is tied.
 
 ## How the phones connect
 
