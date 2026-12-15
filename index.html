@@ -101,11 +101,16 @@ input[type=text]{background:var(--bg2);border:1px solid var(--line);border-radiu
 .qr svg{display:block;width:100%;height:auto}
 .code{margin:0;text-align:center;font-size:clamp(40px,8vw,72px);font-weight:900;letter-spacing:.15em;color:var(--gold)}
 .pad{max-width:640px;display:grid;gap:16px}
-.pads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.pads button{min-height:clamp(110px,20vh,170px);font-size:64px;font-weight:900;color:#fff;border-radius:18px;box-shadow:inset 0 -6px 0 rgba(0,0,0,.25)}
+.pads{display:grid;grid-template-columns:1fr;gap:10px}
+.pads button{display:flex;align-items:center;gap:14px;text-align:left;min-height:68px;padding:10px 16px;font-size:20px;font-weight:800;color:#fff;border-radius:16px;box-shadow:inset 0 -5px 0 rgba(0,0,0,.25)}
+.pads button b{font-size:34px;font-weight:900;min-width:30px}
+.pads.bare{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pads.bare button{justify-content:center;min-height:clamp(100px,18vh,150px)}
+.pads.bare button b{font-size:60px}
 .pads button.sel{outline:5px solid #fff;outline-offset:3px}
 .pA{background:#c4173a}.pB{background:#b8860b}.pC{background:#1f7a55}.pD{background:#2f5fa8}.pT{background:#6a2c91}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
+.live .ok{color:var(--gold);font-weight:800}
 .chips button{background:var(--bg3);border:2px solid var(--line)}
 .chips button.sel{background:var(--gold);color:#2a1a00;border-color:var(--gold)}
 #big{position:fixed;inset:0;z-index:20;display:grid;place-items:center;text-align:center;color:#fff;padding:24px;cursor:pointer}
@@ -200,6 +205,8 @@ input[type=text]{background:var(--bg2);border:1px solid var(--line);border-radiu
   </div>
 </section>
 
+<section class="ov" id="moved" hidden role="dialog" aria-modal="true"><div class="card" style="max-width:520px"><h2>The game moved to another tab</h2><p>Only one tab can run the board. Close this one and use the newest tab.</p></div></section>
+
 <section id="pad" hidden>
   <div class="wrap pad">
     <h2 id="p-h">North Pole check-in</h2>
@@ -207,8 +214,8 @@ input[type=text]{background:var(--bg2);border:1px solid var(--line);border-radiu
     <p class="live" id="p-stat">Type the join code from the TV to check in.</p>
     <label class="row" id="p-namerow"><span>Your name</span><input type="text" id="p-name" maxlength="24" placeholder="Type your name" autocomplete="given-name"></label>
     <div id="p-play" hidden>
-    <div class="pads"><button type="button" class="pA" data-pk="0">A</button><button type="button" class="pB" data-pk="1">B</button><button type="button" class="pC" data-pk="2">C</button><button type="button" class="pD" data-pk="3">D</button></div>
-    <div class="row"><input type="text" id="p-txt" maxlength="40" placeholder="Or type an answer or a wager" aria-label="Typed answer or wager"><button class="pri" id="p-show" type="button">Show it</button></div>
+    <div class="pads" id="p-pads"><button type="button" class="pA" data-pk="0"><b>A</b><span></span></button><button type="button" class="pB" data-pk="1"><b>B</b><span></span></button><button type="button" class="pC" data-pk="2"><b>C</b><span></span></button><button type="button" class="pD" data-pk="3"><b>D</b><span></span></button></div>
+    <div class="row" id="p-txtrow"><input type="text" id="p-txt" maxlength="40" placeholder="Type your final answer" aria-label="Final answer"><button class="pri" id="p-show" type="button">Show it</button></div>
     </div>
   </div>
 </section>
@@ -329,13 +336,13 @@ function reveal(){
   stopT();cur.rev=true;chime();
   [...$("#qch").children].forEach((li,i)=>li.className=i===cur.q[2]?"ok":"dim");
   $("#qans").hidden=false;$("#q-rev").hidden=true;$("#qaw").hidden=false;
-  $("#q-hint").textContent=S.opt.pen?"Tap each team once if right, twice if wrong.":"Tap every team that got it right.";
+  $("#q-hint").textContent=(S.opt.pen?"Tap a team to change its mark: once for right, twice for wrong.":"Tap a team to change its mark.")+" Points are added when you move on.";
   picks(cur.id).forEach((k,i)=>{if(k!=null&&!cur.m[i])cur.m[i]=k===cur.q[2]?1:(S.opt.pen?-1:0)});
   drawMarks();drawLive();hostPresence();$("#q-save").focus();
 }
 function drawMarks(){
   $("#q-teams").innerHTML=S.teams.map((t,i)=>{const m=cur.m[i]||0;return `<button type="button" class="tg${m===1?" r":m===-1?" w":""}" data-mk="${i}" aria-pressed="${m!==0}"><span class="dot" style="background:${COL[i%8]}"></span>${esc(t.n)}<em>${m===1?"+"+cur.v:m===-1?"−"+cur.v:""}</em></button>`}).join("");
-  $("#q-save").textContent=Object.values(cur.m).some(Boolean)?"Save points":"Nobody got it";
+  $("#q-save").textContent="Next question";
 }
 function saveQ(){
   const d=[];for(const k in cur.m)if(cur.m[k])d.push([+k,cur.m[k]*cur.v]);
@@ -344,6 +351,7 @@ function saveQ(){
   closeQ();if(d.some(x=>x[1]>0))chime();
 }
 function closeQ(){stopT();cur=null;$("#qov").hidden=true;render()}
+function leaveQ(){if(cur&&cur.rev)saveQ();else closeQ()} // after the reveal, points always count
 function undo(){const l=S.log.pop();if(!l)return;l.d.forEach(([i,x])=>{if(S.teams[i])S.teams[i].s-=x});if(l.id)delete S.used[l.id];if(l.turn!=null)S.turn=l.turn;render()}
 
 function openSet(){drawSet();$("#o-ch").checked=S.opt.ch;$("#o-pen").checked=S.opt.pen;$("#o-snd").checked=S.opt.snd;$("#o-t").value=String(S.opt.t||30);$("#sov").hidden=false;$("#s-done").focus()}
@@ -388,7 +396,8 @@ function hostPresence(){
   if(cur){q=cur.id;open=!cur.rev}
   else if(S.fin&&!$("#fov").hidden&&(S.fin.st==="q"||S.fin.st==="m")){q="final";open=S.fin.st==="q"}
   const asg={};players.forEach(p=>{const a=S.asg&&S.asg[p.peer];if(Number.isInteger(a))asg[p.peer]=a});
-  room.presence({role:"host",teams:S.teams.map(t=>t.n.slice(0,28)),q,open,ch:!!S.opt.ch,asg}).catch(()=>{});
+  const opts=cur&&open&&S.opt.ch?cur.q[1].map(x=>String(x).slice(0,60)):null;
+  room.presence({role:"host",teams:S.teams.map(t=>t.n.slice(0,28)),q,open,ch:!!S.opt.ch,asg,opts}).catch(()=>{});
 }
 function tiOf(p){const a=S.asg&&S.asg[p.peer],x=p.presence||{},t=a;return Number.isInteger(t)&&t>=0&&t<N()?t:null}
 function nmOf(p){const x=p.presence&&p.presence.nm;return typeof x==="string"&&x.trim()?x.trim().slice(0,24):"Someone"}
@@ -415,7 +424,14 @@ function drawJoin(){
   if(!players.length){el.textContent="No phones yet. Players scan the code and type their name, then you let them in.";return}
   const by=S.teams.map(()=>[]),wait=[];
   players.forEach(p=>{const t=tiOf(p);(t==null?wait:by[t]).push(esc(nmOf(p)))});
-  el.innerHTML=`<b>${players.length} ${players.length>1?"people":"person"} joined</b>`+S.teams.map((t,i)=>by[i].length?`<br>${esc(t.n)}: ${by[i].join(", ")}`:"").join("")+(wait.length?`<br>Waiting at the door: ${wait.join(", ")}`:"");
+  const set=players.length-wait.length;
+  let h=`<b>${players.length} ${players.length>1?"people":"person"} joined</b>`;
+  if(set&&S.solo)h+=`<br>Playing as individuals: ${S.teams.map((t,i)=>by[i].length?by[i][0]:"").filter(Boolean).join(", ")}`;
+  else h+=S.teams.map((t,i)=>by[i].length?`<br>Team ${esc(t.n)}: ${by[i].join(", ")}`:"").join("");
+  if(wait.length)h+=`<br>Waiting at the door: ${wait.join(", ")}`;
+  if(set&&!wait.length)h+=`<br><span class="ok">All set! Tap Start the game when everyone's ready.</span>`;
+  else if(set&&wait.length)h+=`<br>New arrivals: tap Make teams or Play as individuals again to let them in.`;
+  el.innerHTML=h;$("#j-close").textContent=set?"Start the game":"Back to board";
 }
 function makeTeams(solo){
   const ps=players.slice();
@@ -424,8 +440,9 @@ function makeTeams(solo){
   const asg={};let teams;
   if(solo){const seen={};teams=ps.map(p=>{let n=nmOf(p),k=n;seen[n]=(seen[n]||0)+1;if(seen[n]>1)k=n+" "+seen[n];return k});ps.forEach((p,i)=>asg[p.peer]=i)}
   else{const k=Math.min(8,Math.max(2,Math.ceil(ps.length/4)));teams=POOL.slice(0,k);ps.forEach((p,i)=>asg[p.peer]=i%k)}
-  S=fresh(S);S.teams=teams.map(n=>({n,s:0}));S.asg=asg;
-  render();drawJoin();chime();
+  stopT();cur=null;$("#qov").hidden=true;
+  S=fresh(S);S.teams=teams.map(n=>({n,s:0}));S.asg=asg;S.solo=!!solo;
+  render();hostPresence();drawJoin();chime();
 }
 function hostQ(){const h=host&&host.presence||{};return typeof h.q==="string"?h.q:null}
 function hostTeams(){const t=host&&host.presence&&host.presence.teams;return Array.isArray(t)?t.filter(x=>typeof x==="string").slice(0,8):[]}
@@ -437,7 +454,12 @@ function drawPad(){
   const tt=hostTeams(),as=live?myAsg():null;
   if(live&&P.ti!==as){P.ti=as;P.pick=null;P.q=null;playerPresence()}
   const inn=live&&as!=null,nm=P.name.trim();
-  $("#p-play").hidden=!(inn||net.st==="fail");
+  const opts=live&&Array.isArray(host.presence.opts)?host.presence.opts:null,fin=hq==="final";
+  const showPads=net.st==="fail"&&!live||inn&&open&&!fin&&!!opts;
+  $("#p-play").hidden=!(showPads||inn&&fin);
+  $("#p-pads").hidden=!showPads;$("#p-txtrow").hidden=!(inn&&fin);
+  $("#p-pads").classList.toggle("bare",!opts);
+  [...document.querySelectorAll("#p-pads button span")].forEach((sp,i)=>sp.textContent=opts&&typeof opts[i]==="string"?opts[i]:"");
   $("#p-namerow").hidden=inn;
   $("#p-joinrow").hidden=net.st==="on"||net.st==="connecting";
   $("#p-h").textContent=inn?(tt[as]===nm?nm:tt[as]||"Your team"):"North Pole check-in";
@@ -451,7 +473,7 @@ function drawPad(){
     else if(!inn)msg=`You're on the list, ${nm}! Hang tight while the Elves let everyone in.`;
     else{
       const who=tt[as]===nm?"You're playing solo. ":`You're on Team ${tt[as]}. `;
-      msg="The Elves let you in! "+who+(open?(P.pick!=null&&P.q===hq?`Locked in: ${L[P.pick]}. You can change it until the host reveals.`:"Question's up. Tap your answer!"):"Grab some cocoa while you wait for the next question.");
+      msg="The Elves let you in! "+who+(fin?(open?"Final round! Type your answer, tap Show it, and hold up your phone when the host asks.":"Final round! Watch the TV."):open&&!opts?"Question's up. Talk it over with your team and call out your answer.":open?(P.pick!=null&&P.q===hq?`Locked in: ${L[P.pick]}. You can change it until the host reveals.`:"Question's up. Tap your answer!"):"Grab some cocoa while you wait for the next question.");
     }
   }
   $("#p-stat").textContent=msg;
@@ -468,7 +490,8 @@ function pickAns(i){
     if(P.ti==null)sub="Hold on, the Elves haven't let you in yet.";
     else{P.q=hostQ();playerPresence();sub="Sent to the host"}
   }
-  drawPad();showBig(L[i],PC[i],sub);
+  const o=host&&host.presence&&Array.isArray(host.presence.opts)?host.presence.opts[i]:"";
+  drawPad();showBig(L[i],PC[i],[typeof o==="string"?o:"",sub].filter(Boolean).join(" · "));
 }
 function onRoom(){
   if(!room)return;
@@ -514,13 +537,15 @@ function startHost(){
   if(typeof Peer==="undefined"){net={st:"fail",code:"",err:"lib"};return}
   let code="";try{code=localStorage.getItem("xmas-code")||""}catch(e){}
   if(!/^[A-Z]{4}$/.test(code))code=newCode();
-  const r=mkRoom(),conns=new Map();let tries=0;
+  const r=mkRoom(),conns=new Map();let tries=0,pr=null,gone=false;
   r.me.peer="host";
+  try{const bc=new BroadcastChannel("xmas-host");bc.postMessage("new");bc.onmessage=e=>{if(e.data==="new"&&!gone){gone=true;try{pr&&pr.destroy()}catch(x){}conns.clear();net={st:"moved",code,err:""};$("#moved").hidden=false}}}catch(e){}
   r._others=()=>[...conns.values()].filter(x=>x.open).map(x=>({peer:x.c.peer,isMe:false,sameTab:false,presence:x.p,updatedAt:x.at}));
   r._send=()=>{const m={t:"host",p:r.me.presence};conns.forEach(x=>{if(x.open)try{x.c.send(m)}catch(e){}})};
   function go(){
     net={st:"connecting",code,err:""};updNet();
-    const pr=new Peer(PFX+code);
+    if(gone)return;
+    pr=new Peer(PFX+code);const me=pr;
     pr.on("open",()=>{try{localStorage.setItem("xmas-code",code)}catch(e){}net.st="on";tries=0;hook(r)});
     pr.on("connection",c=>{
       const x={c,p:{},at:0,open:false};conns.set(c.peer,x);
@@ -529,10 +554,13 @@ function startHost(){
       c.on("close",()=>{if(conns.get(c.peer)===x)conns.delete(c.peer);r.notify()});
       c.on("error",()=>{});
     });
-    pr.on("disconnected",()=>{setTimeout(()=>{try{if(!pr.destroyed)pr.reconnect()}catch(e){}},2000)});
+    pr.on("disconnected",()=>{setTimeout(()=>{try{if(!me.destroyed&&me.disconnected)me.reconnect()}catch(e){}},2000)});
     pr.on("error",e=>{
-      if(e.type==="unavailable-id"){pr.destroy();if(++tries>4)code=newCode();setTimeout(go,tries>4?0:2500);return}
-      if(["network","server-error","socket-error","socket-closed","browser-incompatible","ssl-unavailable"].includes(e.type)){net.st="fail";net.err=e.type;updNet();setTimeout(()=>{pr.destroy();go()},8000)}
+      if(gone)return;
+      if(e.type==="unavailable-id"){
+        if(net.st==="on"){setTimeout(()=>{try{if(!me.destroyed&&me.disconnected)me.reconnect()}catch(x){}},4000);return} // phones already connected keep playing
+        me.destroy();if(++tries>4)code=newCode();setTimeout(go,tries>4?0:2500);return}
+      if(["network","server-error","socket-error","socket-closed","browser-incompatible","ssl-unavailable"].includes(e.type)){if(conns.size&&net.st==="on")return;net.st="fail";net.err=e.type;updNet();setTimeout(()=>{me.destroy();go()},8000)}
     });
   }
   go();
@@ -541,28 +569,37 @@ function startPlayer(code){
   if(typeof Peer==="undefined"){net={st:"fail",code,err:"lib"};updNet();return}
   let id="";try{id=localStorage.getItem("xmas-me")||""}catch(e){}
   if(!/^[a-z0-9]{12}$/.test(id)){id=Array.from({length:12},()=>"abcdefghijkmnpqrstuvwxyz23456789"[Math.floor(Math.random()*32)]).join("");try{localStorage.setItem("xmas-me",id)}catch(e){}}
-  const r=mkRoom();let hp=null,conn=null,pr=null,tries=0,timer=null;
+  const r=mkRoom();let hp=null,conn=null,pr=null,tries=0,timer=null,lost=null;
   r._others=()=>hp?[{peer:"host",isMe:false,sameTab:false,presence:hp,updatedAt:0}]:[];
   r._send=()=>{if(conn&&conn.open)try{conn.send({t:"p",p:r.me.presence})}catch(e){}};
   net={st:"connecting",code,err:""};updNet();
   const again=ms=>{clearTimeout(timer);timer=setTimeout(link,ms)};
   function link(){
-    if(!pr||pr.destroyed||pr.disconnected)return;
-    if(conn)try{conn.close()}catch(e){}
+    clearTimeout(timer);
+    if(!pr||pr.destroyed)return;
+    if(conn&&conn.open)return; // already connected: leave it alone
+    if(pr.disconnected){again(3000);return}
+    const old=conn;conn=null;if(old)try{old.close()}catch(e){}
     const c=pr.connect(PFX+code,{reliable:true});conn=c;
-    c.on("open",()=>{if(conn!==c)return;net.st="on";hook(r);r._send()});
+    const t0=setTimeout(()=>{if(conn===c&&!c.open){conn=null;try{c.close()}catch(e){}again(2000)}},12000);
+    c.on("open",()=>{if(conn!==c)return;clearTimeout(t0);clearTimeout(lost);lost=null;net.st="on";hook(r);r._send();updNet()});
     c.on("data",d=>{if(conn===c&&d&&d.t==="host"&&d.p&&typeof d.p==="object"&&!Array.isArray(d.p)){hp=d.p;r.notify()}});
-    c.on("close",()=>{if(conn!==c)return;hp=null;r.notify();if(net.st!=="fail"){net.st="connecting";updNet()}again(3000)});
+    c.on("close",()=>{
+      if(conn!==c)return;conn=null;
+      // keep showing the last screen for a few seconds so a brief drop doesn't flash
+      clearTimeout(lost);lost=setTimeout(()=>{if(!conn||!conn.open){hp=null;if(net.st!=="fail")net.st="connecting";r.notify();updNet()}},8000);
+      again(1500);
+    });
     c.on("error",()=>{});
   }
   function boot2(){
     pr=new Peer(PFX+"p-"+id);
     pr.on("open",pid=>{r.me.peer=pid;tries=0;link()});
-    pr.on("disconnected",()=>{setTimeout(()=>{try{if(!pr.destroyed)pr.reconnect()}catch(e){}},2000)});
+    pr.on("disconnected",()=>{setTimeout(()=>{try{if(!pr.destroyed&&pr.disconnected)pr.reconnect()}catch(e){}},2000)});
     pr.on("error",e=>{
-      if(e.type==="unavailable-id"){pr.destroy();if(++tries>4){id+="x";}setTimeout(boot2,2500);return}
-      if(e.type==="peer-unavailable"){net.st="fail";net.err="nocode";updNet();again(5000);return}
-      if(["network","server-error","socket-error","socket-closed"].includes(e.type)){net.st="fail";net.err=e.type;updNet();setTimeout(()=>{try{pr.destroy()}catch(x){}boot2()},6000)}
+      if(e.type==="unavailable-id"){if(pr.open||r.me.peer){setTimeout(()=>{try{if(!pr.destroyed&&pr.disconnected)pr.reconnect()}catch(x){}},4000);return}pr.destroy();if(++tries>3)id=id.slice(0,12)+Math.floor(Math.random()*90+10);setTimeout(boot2,2500);return}
+      if(e.type==="peer-unavailable"){if(!conn||!conn.open){conn=null;if(!hp){net.st="fail";net.err="nocode";updNet()}again(4000)}return}
+      if(["network","server-error","socket-error","socket-closed"].includes(e.type)){if(conn&&conn.open)return;net.st="fail";net.err=e.type;updNet();setTimeout(()=>{try{pr.destroy()}catch(x){}boot2()},6000)}
     });
   }
   boot2();
@@ -592,7 +629,7 @@ function boot(data){
       case"q-rev":reveal();break;
       case"q-tbtn":startT();break;
       case"q-save":saveQ();break;
-      case"q-back":closeQ();break;
+      case"q-back":leaveQ();break;
       case"b-set":openSet();break;
       case"s-add":if(N()<8){S.teams.push({n:"Team "+(N()+1),s:0});drawSet();render();const n=$("#tn"+(N()-1));n&&n.select()}break;
       case"s-done":$("#sov").hidden=true;render();break;
@@ -631,7 +668,7 @@ function boot(data){
     if(e.key!=="Escape")return;
     if(!$("#cov").hidden)$("#cov").hidden=true;
     else if(!$("#jov").hidden)$("#jov").hidden=true;
-    else if(!$("#qov").hidden)closeQ();
+    else if(!$("#qov").hidden)leaveQ();
     else if(!$("#sov").hidden){$("#sov").hidden=true;render()}
     else if(!$("#fov").hidden){$("#fov").hidden=true;render()}
   });
