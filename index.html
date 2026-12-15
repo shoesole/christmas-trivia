@@ -292,8 +292,162 @@ const CATS=[
 ["Rudolph the Red-Nosed Reindeer was created in 1939 for which store's giveaway booklet?",["Macy's","Sears","Montgomery Ward","Woolworth's"],2,"Written by Robert L. May, a copywriter there"],
 ["Where does the X in “Xmas” come from?",["The Roman numeral ten","The Greek letter chi","A symbol for the cross","A shortcut from old newspapers"],1,"Chi (X) is the first letter of Christos, Greek for Christ."]]}
 ];
-const FIN={c:"Prophecy",q:"Which Old Testament prophet foretold that a ruler of Israel would come from Bethlehem?",ch:["Isaiah","Micah","Jeremiah","Malachi"],a:1,n:"Micah 5:2, quoted to Herod in Matthew 2:6"};
-const TIEQ=["Tiebreaker! Add up every gift in “The Twelve Days of Christmas,” counting every repeat in every verse. How many gifts is that?",["78","144","300","364"],3,"1 + 3 + 6 + 10 + 15 + 21 + 28 + 36 + 45 + 55 + 66 + 78 = 364"];
+const ADD=[
+// The Christmas story
+[
+[["What did Mary lay baby Jesus in?",["A manger","A cradle","A basket","A wooden crib"],0,"Luke 2:7"],
+ ["Who was Mary's husband?",["Joseph","Zechariah","Simeon","Joachim"],0,"Matthew 1:16"],
+ ["What did the wise men follow to find Jesus?",["A star","A cloud","An angel","A river"],0,"Matthew 2:2, 9"],
+ ["Who did the angel first tell about Jesus' birth?",["Shepherds","Wise men","Priests","An innkeeper"],0,"Luke 2:8–12"]],
+[["What gifts did the wise men bring?",["Gold, frankincense and myrrh","Gold, silver and bronze","Oil, wine and bread","Spices, linen and incense"],0,"Matthew 2:11"],
+ ["What does the name Immanuel mean?",["God with us","Prince of peace","Light of the world","Son of David"],0,"Matthew 1:23"],
+ ["Who was king of Judea when Jesus was born?",["Herod","David","Pilate","Solomon"],0,"Matthew 2:1"],
+ ["Where did Joseph take Mary and Jesus to escape Herod?",["Egypt","Babylon","Rome","Damascus"],0,"Matthew 2:13–14"]],
+[["Which relative of Mary was expecting John the Baptist?",["Elizabeth","Anna","Martha","Salome"],0,"Luke 1:36"],
+ ["What happened to Zechariah when he doubted the angel?",["He couldn't speak until John was born","He went blind for a year","He was sent out of the temple","His staff turned into a snake"],0,"Luke 1:20"],
+ ["Joseph was descended from which king?",["David","Saul","Ahab","Jeroboam"],0,"Luke 2:4"],
+ ["Mary's song in Luke 1 begins, “My soul…”",["magnifies the Lord","sings for joy","waits for the Lord","is at peace"],0,"Luke 1:46. It's called the Magnificat."]],
+[["Finish the angels' praise: “Glory to God in the highest, and on earth…”",["peace","joy","light","love"],0,"Luke 2:14"],
+ ["How did the wise men know not to go back to Herod?",["They were warned in a dream","An angel stopped them on the road","Joseph told them","The star turned back"],0,"Matthew 2:12"],
+ ["Where did Joseph and Mary live before the trip to Bethlehem?",["Nazareth","Bethany","Jericho","Hebron"],0,"Luke 2:4"],
+ ["Which Gospel begins, “In the beginning was the Word”?",["John","Matthew","Mark","Luke"],0,"John 1:1. Verse 14: “The Word became flesh.”"]],
+[["Coming back from Egypt, Joseph avoided Judea because which of Herod's sons ruled there?",["Archelaus","Herod Antipas","Philip","Agrippa"],0,"Matthew 2:22"],
+ ["How many days old was Jesus when he was circumcised and named?",["3","7","8","40"],2,"Luke 2:21"],
+ ["The prophetess Anna, who saw baby Jesus in the temple, was from which tribe?",["Asher","Judah","Levi","Benjamin"],0,"Luke 2:36"],
+ ["Herod ordered the killing of Bethlehem's boys up to what age?",["1","2","3","5"],1,"Matthew 2:16"]]
+],
+// Christmas movies
+[
+[["In How the Grinch Stole Christmas, where do the Whos live?",["Whoville","Christmastown","Snowville","Mount Crumpit"],0,"The Grinch lives up on Mount Crumpit."],
+ ["What brings Frosty the Snowman to life in the 1969 cartoon?",["A magic hat","A scarf","A snowflake","A wish"],0,"Frosty the Snowman (1969)"],
+ ["Who plays Buddy in Elf?",["Will Ferrell","Jim Carrey","Tim Allen","Vince Vaughn"],0,"Elf (2003)"],
+ ["What color is the Grinch?",["Green","Red","Blue","Purple"],0,"Dr. Seuss, 1957"]],
+[["In The Santa Clause, what is Tim Allen's character's name?",["Scott Calvin","Clark Griswold","Frank Cross","Luther Krank"],0,"The Santa Clause (1994)"],
+ ["In National Lampoon's Christmas Vacation, what is the family's last name?",["Griswold","McCallister","Parker","Kranks"],0,"Christmas Vacation (1989)"],
+ ["In A Charlie Brown Christmas, what kind of tree does Charlie Brown pick?",["A small, scrawny real tree","A pink aluminum tree","A giant blue spruce","A plastic tree"],0,"A Charlie Brown Christmas (1965)"],
+ ["In Home Alone, which city is the McCallister family flying to?",["Paris","London","Miami","New York"],0,"Home Alone (1990)"]],
+[["In The Muppet Christmas Carol, who plays Bob Cratchit?",["Kermit the Frog","Fozzie Bear","Gonzo","Rizzo the Rat"],0,"Gonzo plays Charles Dickens, the narrator."],
+ ["In Miracle on 34th Street, what name does the department store Santa go by?",["Kris Kringle","Nick Claus","Father Christmas","Saint Nick"],0,"Miracle on 34th Street (1947)"],
+ ["In Home Alone 2, which New York hotel does Kevin check into?",["The Plaza","The Waldorf Astoria","The Ritz-Carlton","The Four Seasons"],0,"Home Alone 2: Lost in New York (1992)"],
+ ["In Elf, Buddy's dad works in which New York building?",["The Empire State Building","The Chrysler Building","Rockefeller Center","The Flatiron Building"],0,"Walter Hobbs works at Greenway Press."]],
+[["In It's a Wonderful Life, what happens every time a bell rings?",["An angel gets his wings","A child is born","Someone makes a wish","Santa takes off"],0,"Zuzu says it at the end of the film (1946)."],
+ ["What is the name of the Grinch's dog?",["Max","Spot","Rex","Cindy Lou"],0,"Cindy Lou Who is the little girl."],
+ ["In Christmas Vacation, how many lights does Clark Griswold put on the house?",["10,000","25,000","50,000","100,000"],1,"“250 strands of lights, 100 imported Italian bulbs on each strand”"],
+ ["In A Christmas Story, what “major award” does Ralphie's dad win?",["A leg lamp","A turkey","A new car","A trophy"],0,"“Fra-gee-lay. It must be Italian!”"]],
+[["In Home Alone, what do the burglars call themselves?",["The Wet Bandits","The Sticky Bandits","The Night Crawlers","The Holiday Hustlers"],0,"They became the Sticky Bandits in Home Alone 2."],
+ ["Which 1954 film has Bing Crosby and Danny Kaye putting on a show at a Vermont inn?",["White Christmas","Holiday Inn","Going My Way","The Bishop's Wife"],0,"The song “White Christmas” first appeared in Holiday Inn (1942)."],
+ ["In It's a Wonderful Life, what is George Bailey's hometown called?",["Bedford Falls","Pottersville","Cedar Rapids","Mapleton"],0,"Pottersville is the town as it would be without him."],
+ ["In Miracle on 34th Street, which store hires Kris Kringle as its Santa?",["Macy's","Gimbels","Sears","Bloomingdale's"],0,"Gimbels was Macy's real rival."]]
+],
+// Carols and songs
+[
+[["Finish the line: “Jingle bells, jingle bells, jingle all the…”",["way","day","night","sleigh"],0,"“Jingle Bells,” James Lord Pierpont, 1857"],
+ ["Finish the line: “Deck the halls with boughs of…”",["holly","ivy","pine","laurel"],0,"“Fa la la la la, la la la la”"],
+ ["What sound does the drum make in “The Little Drummer Boy”?",["Pa rum pum pum pum","Rum tum tum tum","Boom boom ba boom","Ta rum ta tum"],0,"Written by Katherine K. Davis, 1941"],
+ ["In “Here Comes Santa Claus,” which lane does Santa come down?",["Santa Claus Lane","Candy Cane Lane","Mistletoe Lane","Reindeer Lane"],0,"Gene Autry, 1947"]],
+[["Who first made “White Christmas” famous?",["Bing Crosby","Frank Sinatra","Elvis Presley","Nat King Cole"],0,"Written by Irving Berlin"],
+ ["Finish the line: “O little town of Bethlehem, how ___ we see thee lie”",["still","quiet","bright","small"],0,"“…above thy deep and dreamless sleep”"],
+ ["In “The Twelve Days of Christmas,” how many swans are a-swimming?",["5","6","7","8"],2,"Seven swans a-swimming"],
+ ["Who sings “All I Want for Christmas Is You” (1994)?",["Mariah Carey","Whitney Houston","Celine Dion","Brenda Lee"],0,"Brenda Lee sang “Rockin' Around the Christmas Tree.”"]],
+[["Finish the line from “Away in a Manger”: “But little Lord Jesus, no ___ he makes”",["crying","sound","fussing","sorrow"],0,"“The cattle are lowing, the baby awakes…”"],
+ ["“What Child Is This?” is sung to which old English tune?",["Greensleeves","Scarborough Fair","Danny Boy","Auld Lang Syne"],0,"Words by William Chatterton Dix, 1865"],
+ ["In “Do You Hear What I Hear?”, who speaks to the little lamb?",["The night wind","The shepherd boy","The mighty king","The star"],0,"“Said the night wind to the little lamb…”"],
+ ["“O Come, All Ye Faithful” is also known by which Latin title?",["Adeste Fideles","Gloria in Excelsis","Ave Maria","Venite Adoremus"],0,"“Venite adoremus” is the chorus: “O come, let us adore him.”"]],
+[["In “Good King Wenceslas,” the king looked out on the feast of which saint?",["Stephen","Nicholas","Patrick","Andrew"],0,"December 26"],
+ ["In “Angels We Have Heard on High,” what does “Gloria in excelsis Deo” mean?",["Glory to God in the highest","Peace on earth","Come let us adore him","Joy to the world"],0,"The angels' words in Luke 2:14"],
+ ["“Carol of the Bells” began as a New Year's song from which country?",["Ukraine","Poland","Russia","Czech Republic"],0,"“Shchedryk” by Mykola Leontovych, 1914"],
+ ["In “The Twelve Days of Christmas,” what is there ten of?",["Lords a-leaping","Ladies dancing","Pipers piping","Drummers drumming"],0,"Nine ladies dancing, eleven pipers piping, twelve drummers drumming"]],
+[["“It Came Upon the Midnight Clear” was written in 1849 by a minister in which country?",["United States","England","Germany","Scotland"],0,"Edmund Sears, in Massachusetts"],
+ ["Who wrote “O Little Town of Bethlehem” after visiting Bethlehem?",["Phillips Brooks","Charles Wesley","John Newton","Isaac Watts"],0,"A Philadelphia minister, written in 1868"],
+ ["Good King Wenceslas was a real duke of which land?",["Bohemia","Poland","Hungary","Bavaria"],0,"Wenceslas I, Duke of Bohemia, in the 900s"],
+ ["“Joy to the World” is based on which Psalm?",["Psalm 23","Psalm 98","Psalm 100","Psalm 150"],1,"Isaac Watts, 1719"]]
+],
+// Around the world
+[
+[["In the Netherlands, what do children put out for Sinterklaas?",["Shoes","Stockings","Pillowcases","Baskets"],0,"Often with a carrot for his horse"],
+ ["What is Santa usually called in England?",["Father Christmas","Old Nick","Kris Kringle","Saint Stephen"],0,"Father Christmas"],
+ ["Christmas is in summer in Australia. Where do many families spend the day?",["At the beach","On the ski slopes","At an ice rink","Building snowmen"],0,"December is summer south of the equator."],
+ ["What is Santa called in France?",["Père Noël","Papa Noël","Saint Nicolas","Père Joie"],0,"Père Noël"]],
+[["In Italy, which kindly witch brings gifts on the eve of Epiphany?",["La Befana","La Strega","La Nonna","La Fata"],0,"The night of January 5"],
+ ["In Germany, what are the outdoor Christmas markets often called?",["Christkindlmarkt","Oktoberfest","Biergarten","Karneval"],0,"Nuremberg's dates back to the 1600s."],
+ ["In Sweden, which saint's day on December 13 has girls wearing crowns of candles?",["St. Lucia","St. Nicholas","St. Stephen","St. Bridget"],0,"Santa Lucia Day"],
+ ["On what date is Boxing Day?",["December 24","December 26","January 1","January 6"],1,"Celebrated in the UK, Canada and Australia"]],
+[["In the Philippines, what are the star-shaped Christmas lanterns called?",["Parol","Piñata","Farolito","Luminaria"],0,"They stand for the star of Bethlehem."],
+ ["In Poland, Christmas Eve dinner traditionally has how many dishes?",["7","10","12","24"],2,"One for each apostle. Ukraine has the same custom."],
+ ["In Austria and southern Germany, which horned creature punishes naughty children?",["Krampus","Grýla","Belsnickel","Gremlin"],0,"He travels with St. Nicholas on December 5."],
+ ["Many Orthodox churches celebrate Christmas on which date?",["December 25","January 6","January 7","January 19"],2,"They follow the old Julian calendar."]],
+[["In Catalonia, Spain, which smiling log is fed and then hit with sticks until it “gives” treats?",["Tió de Nadal","Yule log","Bûche de Noël","Olentzero"],0,"Also called Caga Tió"],
+ ["Since 1947, which country has sent London a Christmas tree for Trafalgar Square every year?",["Norway","Sweden","Denmark","Finland"],0,"A thank-you for Britain's help in World War II"],
+ ["In Caracas, Venezuela, how do many people get to early Christmas Mass?",["On roller skates","On horseback","By boat","On bicycles"],0,"Some streets are closed to cars for it."],
+ ["What do many families in Finland do on Christmas Eve?",["Go to the sauna","Go ice fishing","Ring church bells","Ski to church"],0,"The Christmas sauna is a long tradition."]],
+[["In Greece, which goblins are said to cause trouble during the twelve days of Christmas?",["Kallikantzaroi","Krampus","Tomte","Yule Lads"],0,"They go back underground at Epiphany."],
+ ["In Wales, what is the horse's skull on a pole carried door to door at Christmastime called?",["Mari Lwyd","Hobby Horse","Julbock","Pantomime Horse"],0,"Its singers trade rhymes at each door."],
+ ["Since 1966, the Swedish town of Gävle has built a giant straw what?",["Goat","Reindeer","Pig","Horse"],0,"The Gävle Goat. People keep trying to burn it."],
+ ["Ethiopia's Christmas on January 7 is called what?",["Genna","Timkat","Meskel","Enkutatash"],0,"Timkat is Epiphany."]]
+],
+// Food and treats
+[
+[["What do children often leave out for Santa?",["Milk and cookies","Hot cocoa and toast","Juice and crackers","Tea and cake"],0,"In Britain it's often a mince pie and sherry."],
+ ["Which holiday drink is made with milk, eggs, sugar and nutmeg?",["Eggnog","Wassail","Hot cocoa","Cider"],0,"Eggnog"],
+ ["What kind of house do people build out of cookies and candy?",["Gingerbread house","Sugar cottage","Cookie cabin","Candy castle"],0,"Made popular by Hansel and Gretel"],
+ ["Which nuts are “roasting on an open fire”?",["Chestnuts","Walnuts","Peanuts","Pecans"],0,"Nat King Cole's “The Christmas Song”"]],
+[["Which French Christmas cake is shaped like a log?",["Bûche de Noël","Croquembouche","Galette des Rois","Madeleine"],0,"Bûche de Noël means Christmas log."],
+ ["Which Mexican Christmas food is cooked wrapped in corn husks?",["Tamales","Tacos","Enchiladas","Churros"],0,"Families often make dozens together."],
+ ["In A Christmas Carol, what does Scrooge send to the Cratchits on Christmas morning?",["A prize turkey","A goose","A plum pudding","A ham"],0,"The one “as big as me,” says the boy."],
+ ["What is marzipan mostly made from?",["Almonds","Peanuts","Coconut","Chestnuts"],0,"Ground almonds and sugar"]],
+[["What do Britons pull at Christmas dinner to find a paper crown and a joke inside?",["A Christmas cracker","A popper","A bonbon tube","A stocking"],0,"Invented by Tom Smith in London around 1847"],
+ ["Which fruit was a classic treat in the toe of a Christmas stocking?",["An orange","An apple","A banana","A pear"],0,"A rare winter treat in the past"],
+ ["When do Italian American families hold the Feast of the Seven Fishes?",["Christmas Eve","Christmas Day","New Year's Eve","Epiphany"],0,"La Vigilia"],
+ ["German Pfeffernüsse cookies get their name from which spice?",["Pepper","Ginger","Cinnamon","Nutmeg"],0,"Pfeffernüsse means pepper nuts."]],
+[["What is the Scandinavian mulled wine with raisins and almonds called?",["Glögg","Grog","Punsch","Sangria"],0,"Glögg"],
+ ["Danish rice pudding with a single whole almond hidden in it is called what?",["Risalamande","Panna cotta","Kheer","Arroz con leche"],0,"Whoever finds the almond wins a prize."],
+ ["Which creamy coconut drink is a Christmas favorite in Puerto Rico?",["Coquito","Horchata","Atole","Piña colada"],0,"Coquito means little coconut."],
+ ["Which coin was traditionally hidden in a British Christmas pudding?",["A sixpence","A penny","A shilling","A guinea"],0,"Finding it was said to bring luck."]],
+[["Stir-up Sunday, when British families make Christmas pudding, takes its name from a prayer in which book?",["The Book of Common Prayer","The Book of Psalms","A Christmas Carol","Mrs Beeton's Book of Household Management"],0,"“Stir up, we beseech thee, O Lord…”"],
+ ["Which Portuguese Christmas Eve dish is built around salted cod?",["Bacalhau","Paella","Feijoada","Caldo verde"],0,"Bacalhau"],
+ ["Lebkuchen, the German honey gingerbread, is most famously from which city?",["Nuremberg","Dresden","Munich","Hamburg"],0,"Dresden is famous for stollen."],
+ ["What did traditional mince pies originally contain?",["Minced meat","Only apples","Fish","Mushrooms"],0,"Today most use dried fruit and spice instead."]]
+],
+// Merry miscellany
+[
+[["Where does Santa live?",["The North Pole","The South Pole","Greenland","Lapland"],0,"Some Finns say Lapland."],
+ ["Counting Rudolph, how many reindeer pull Santa's sleigh?",["7","8","9","12"],2,"Eight from the poem plus Rudolph"],
+ ["Under which plant are people supposed to kiss?",["Mistletoe","Holly","Ivy","Poinsettia"],0,"Mistletoe"],
+ ["The Grinch's heart was how many sizes too small?",["1","2","3","10"],1,"It grew three sizes that day."]],
+[["In A Christmas Carol, what is Scrooge's first name?",["Ebenezer","Jacob","Bob","Fred"],0,"Jacob Marley was his partner."],
+ ["Not counting Marley, how many spirits visit Scrooge?",["2","3","4","5"],1,"Past, Present and Yet to Come"],
+ ["Epiphany, when many remember the wise men's visit, falls on which date?",["December 26","January 1","January 6","January 12"],2,"Also called Three Kings' Day"],
+ ["In many versions of The Nutcracker, what is the girl's name?",["Clara","Marie","Gretel","Heidi"],0,"In the original story she is Marie."]],
+[["Who composed The Nutcracker ballet?",["Tchaikovsky","Mozart","Beethoven","Bach"],0,"First performed in 1892"],
+ ["What is the last name of Tiny Tim's family?",["Cratchit","Fezziwig","Marley","Scrooge"],0,"A Christmas Carol"],
+ ["Which military command tracks Santa's flight every Christmas Eve?",["NORAD","NASA","The Pentagon","The FAA"],0,"It began in 1955 with a misprinted phone number in a Sears ad."],
+ ["Santa Claus is based on which real saint?",["St. Nicholas","St. Christopher","St. Patrick","St. Francis"],0,"A bishop known for secret gifts"]],
+[["St. Nicholas was bishop of Myra, in what is now which country?",["Turkey","Greece","Italy","Israel"],0,"In the 300s"],
+ ["What word follows Scrooge's “Bah!”?",["Humbug","Nonsense","Rubbish","Hogwash"],0,"A humbug is a fraud or trick."],
+ ["Which U.S. president lit the first National Christmas Tree in 1923?",["Calvin Coolidge","Theodore Roosevelt","Woodrow Wilson","Herbert Hoover"],0,"On the Ellipse near the White House"],
+ ["In what year was A Christmas Carol published?",["1812","1843","1865","1890"],1,"Charles Dickens, December 1843"]],
+[["In the original 1823 poem, what were Santa's last two reindeer called?",["Dunder and Blixem","Donner and Blitzen","Cupid and Comet","Dancer and Prancer"],0,"Dutch for thunder and lightning. The names changed in later printings."],
+ ["Who wrote the 1897 newspaper reply “Yes, Virginia, there is a Santa Claus”?",["Francis Church","Mark Twain","Clement Moore","Charles Dickens"],0,"An editor at the New York Sun"],
+ ["The word Noël comes from a Latin word meaning what?",["Birth","Night","News","Snow"],0,"Natalis, from dies natalis, day of birth"],
+ ["The Advent wreath with candles was started in 1839 by a pastor in which country?",["Germany","Sweden","England","Switzerland"],0,"Johann Hinrich Wichern, in Hamburg"]]
+]
+];
+const FINS=[
+ {c:"Prophecy",q:"Which Old Testament prophet foretold that a ruler of Israel would come from Bethlehem?",ch:["Isaiah","Micah","Jeremiah","Malachi"],a:1,n:"Micah 5:2, quoted to Herod in Matthew 2:6"},
+ {c:"Prophecy",q:"Which prophet wrote, “For unto us a child is born… and his name shall be called Wonderful, Counselor”?",ch:["Isaiah","Jeremiah","Micah","Daniel"],a:0,n:"Isaiah 9:6"},
+ {c:"The shepherds",q:"What sign did the angel give the shepherds so they would know the baby?",ch:["Wrapped in cloths and lying in a manger","A star resting over the stable","Angels singing above the house","A light shining from the inn"],a:0,n:"Luke 2:12"},
+ {c:"The wise men",q:"Matthew says the wise men came from which direction?",ch:["The East","The North","The South","The West"],a:0,n:"Matthew 2:1"},
+ {c:"Jesus' family tree",q:"Which of these women is named in Matthew's family tree of Jesus?",ch:["Rahab","Sarah","Rebekah","Deborah"],a:0,n:"Matthew 1:5. Tamar and Ruth are named too."}
+];
+const TIES=[
+ ["Tiebreaker! Add up every gift in “The Twelve Days of Christmas,” counting every repeat in every verse. How many gifts is that?",["78","144","300","364"],3,"1 + 3 + 6 + 10 + 15 + 21 + 28 + 36 + 45 + 55 + 66 + 78 = 364"],
+ ["Tiebreaker! At the start of A Christmas Carol, how many years has Jacob Marley been dead?",["3","7","10","12"],1,"“Marley has been dead these seven years.”"],
+ ["Tiebreaker! How many sides or points does a snowflake almost always have?",["4","5","6","8"],2,"Ice crystals grow in six-sided patterns."],
+ ["Tiebreaker! In the 1964 Rudolph TV special, where do unwanted toys live?",["The Island of Misfit Toys","Toyland","The Isle of Lost Toys","Broken Toy Bay"],0,"Rudolph the Red-Nosed Reindeer (1964)"],
+ ["Tiebreaker! About how far is it from Nazareth to Bethlehem?",["About 10 miles","About 90 miles","About 300 miles","About 600 miles"],1,"Roughly 150 kilometers, several days on foot"]
+];
+CATS.forEach((c,ci)=>{c.q=c.q.map((q,qi)=>[q].concat(ADD[ci][qi]))});
+const FIN=FINS[0];
 const TIE={q:"Add up every gift in “The Twelve Days of Christmas,” counting every repeat in every verse. How many gifts is that? Closest team wins.",a:"364",n:"1 + 3 + 6 + 10 + 15 + 21 + 28 + 36 + 45 + 55 + 66 + 78"};
 const VAL=[100,200,300,400,500];
 const COL=["#f4c95d","#7fd1ae","#ff8fa3","#9cc9ff","#e7b6ff","#ffb36b","#c6e58b","#ffffff"];
@@ -303,7 +457,24 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const rndStar=()=>Math.floor(Math.random()*6)+"-"+(1+Math.floor(Math.random()*4));
 const POOL=["Shepherds","Wise Men","Angels","Elves","Reindeer","Carolers","Snowmen","Gingerbread"];
-const fresh=old=>({asg:old&&old.asg||{},teams:(old?old.teams.map(t=>t.n):["Shepherds","Wise Men","Angels","Elves"]).map(n=>({n,s:0})),used:{},star:rndStar(),turn:0,opt:old?old.opt:{ch:true,pen:false,t:30,snd:true},fin:null,log:[]});
+const SEEN="xmas-seen";
+function seenSet(){try{return new Set(JSON.parse(localStorage.getItem(SEEN)||"[]"))}catch(e){return new Set()}}
+function poolOf(id){if(id==="F")return FINS.map(f=>[f.q,f.ch,f.a,f.n,f.c]);if(id==="T")return TIES;const [ci,qi]=id.split("-").map(Number);return CATS[ci].q[qi]}
+function shuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function dealOne(id,seen){
+  const pool=poolOf(id),idx=pool.map((q,i)=>i),fresh=idx.filter(i=>!seen.has(id+"/"+i));
+  const v=(fresh.length?fresh:idx)[Math.floor(Math.random()*(fresh.length||idx.length))];
+  const ch=pool[v][1],num=ch.every(c=>/^[\d,.]+$/.test(c))||/NOT/.test(pool[v][0]);
+  return {v,p:num?[0,1,2,3]:shuf([0,1,2,3])};
+}
+function deal(){const seen=seenSet(),o={};ORDER.concat(["F","T"]).forEach(id=>o[id]=dealOne(id,seen));return o}
+function markSeen(id,v){try{const s=seenSet(),pool=poolOf(id);s.add(id+"/"+v);if(pool.every((q,i)=>s.has(id+"/"+i)))pool.forEach((q,i)=>{if(i!==v)s.delete(id+"/"+i)});localStorage.setItem(SEEN,JSON.stringify([...s]))}catch(e){}}
+function getQ(id){
+  if(!S.qs)S.qs={};let d=S.qs[id];const pool=poolOf(id);
+  if(!d||!pool[d.v]||!Array.isArray(d.p)||d.p.length!==4)d=S.qs[id]=dealOne(id,seenSet());
+  const b=pool[d.v];return [b[0],d.p.map(i=>b[1][i]),d.p.indexOf(b[2]),b[3],b[4],d.v];
+}
+const fresh=old=>({qs:deal(),asg:old&&old.asg||{},teams:(old?old.teams.map(t=>t.n):["Shepherds","Wise Men","Angels","Elves"]).map(n=>({n,s:0})),used:{},star:rndStar(),turn:0,opt:old?old.opt:{ch:true,pen:false,t:30,snd:true},fin:null,log:[]});
 let S,cur=null,tm=null,nxT=null,ac=null,room=null,admin=false,host=null,players=[];
 const PK="xmas-pad-name",PC=["pA","pB","pC","pD"];
 const P={ti:null,name:"",pick:null,q:null};let lastKey="";
@@ -360,9 +531,10 @@ function afterQ(id){
 function stopT(){if(tm){clearInterval(tm);tm=null}}
 function openQ(id){
   let q,star=false,v,label;
-  if(id==="F"){q=[FIN.q,FIN.ch,FIN.a,FIN.n];v=1000;label=`Final question · ${FIN.c} · 1,000 points`}
-  else if(id==="T"){q=TIEQ;v=100;label="Tiebreaker · 100 points"}
-  else{const [ci,qi]=id.split("-").map(Number);q=CATS[ci].q[qi];star=id===S.star;v=VAL[qi]*(star?2:1);label=`Round ${qi+1} · ${CATS[ci].n} · ${v} points`}
+  q=getQ(id);markSeen(id,q[5]);
+  if(id==="F"){v=1000;label=`Final question · ${q[4]} · 1,000 points`}
+  else if(id==="T"){v=100;label="Tiebreaker · 100 points"}
+  else{const [ci,qi]=id.split("-").map(Number);star=id===S.star;v=VAL[qi]*(star?2:1);label=`Round ${qi+1} · ${CATS[ci].n} · ${v} points`}
   cur={id,v,q,rev:false,m:{},b:{},pl:{},seen:{}};
   $("#qm").textContent=label;
   $("#qstar").hidden=!star;
